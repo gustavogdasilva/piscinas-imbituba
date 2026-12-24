@@ -3,13 +3,14 @@ import { MAPA } from '../lib/mapa';
 import { dados } from '../dados';
 
 const atende: string[] = [dados.cidadeBase, ...dados.cidadesVizinhas];
-const VB = { x: -150, y: -30, w: 560, h: 700 };
+// o mínimo que precisa aparecer: das divisas de Imaruí até a etiqueta de Imbituba. Mar e terra continuam além disso.
+const VB = { x: -45, y: -30, w: 405, h: 700 };
 const dez = 10 / MAPA.kmPorUnidade;
 // pequenos ajustes para o nome cair no meio da terra, não da lagoa
 const desvio: Record<string, [number, number]> = { Garopaba: [-2, 6], Laguna: [2, 6], Imaruí: [-4, -10], 'Paulo Lopes': [4, 10] };
 const base = MAPA.municipios.find((m) => m.nome === dados.cidadeBase)!;
 ---
-<svg class="mapa" viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label={`Mapa do litoral sul de Santa Catarina com as cidades atendidas: ${atende.join(', ')}`}>
+<svg class="mapa" viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label={`Mapa do litoral sul de Santa Catarina com as cidades atendidas: ${atende.join(', ')}`}>
   <defs>
     <linearGradient id="mar" x1="0" y1="0" x2="1" y2="0.25"><stop offset="0.35" stop-color="#35b8ca" /><stop offset="1" stop-color="#0b7f98" /></linearGradient>
     <pattern id="onda" width="46" height="26" patternUnits="userSpaceOnUse"><path d="M3 9q5-5 10 0t10 0M26 22q5-5 10 0t10 0" fill="none" stroke="#fff" stroke-width="1.300" stroke-linecap="round" opacity="0.38" /></pattern>
