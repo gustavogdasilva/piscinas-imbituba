@@ -31,9 +31,21 @@ Funciona melhor com foto em pé, do peito para cima, com pelo menos 400 × 480 p
 
 ## Usar um domínio próprio
 
-1. Compre o domínio (por exemplo, no [registro.br](https://registro.br)).
-2. Em `src/dados.ts`, preencha `dominio: 'www.suaempresa.com.br'`.
-3. No GitHub, em **Settings > Pages > Custom domain**, escreva o mesmo endereço e siga as instruções de DNS.
+1. Compre o domínio. A Cloudflare vende `.com`, mas não vende `.com.br`: esse se compra no [Registro.br](https://registro.br).
+2. No GitHub, em **Settings > Pages > Custom domain**, escreva o endereço com www. Exemplo: `www.suaempresa.com.br`.
+3. Em `src/dados.ts`, preencha `dominio` com o mesmo endereço.
+4. No painel de DNS do domínio, crie os registros da tabela abaixo. Na Cloudflare, deixe todos como **DNS only** (nuvem cinza).
+5. Quando o GitHub liberar, marque **Enforce HTTPS** na mesma tela do passo 2. Pode levar até 24 horas.
+
+| Tipo | Nome | Valor |
+| --- | --- | --- |
+| CNAME | www | gugu1fps.github.io |
+| A | @ | 185.199.108.153 |
+| A | @ | 185.199.109.153 |
+| A | @ | 185.199.110.153 |
+| A | @ | 185.199.111.153 |
+
+Faça tudo de uma vez: assim que o passo 2 é salvo, o link antigo passa a levar para o domínio novo.
 
 ## Rodar no computador
 
