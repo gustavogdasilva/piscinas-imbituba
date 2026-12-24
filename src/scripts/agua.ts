@@ -131,30 +131,55 @@ export interface Agua {
   gota(x: number, y: number): void;
 }
 
-export function iniciarAgua(canvas: HTMLCanvasElement): Agua | null {
+/** Espera a página aparecer e o aparelho ter uma folga. O Safari não tem requestIdleCallback. */
+const folga = () => new Promise<void>((ok) => {
+  if ('requestIdleCallback' in window) window.requestIdleCallback(() => ok(), { timeout: 1200 });
+  else setTimeout(ok, 300);
+});
+
+/**
+ * Liga a água sem travar a página: a placa de vídeo compila os programas em segundo
+ * plano e só depois começamos a desenhar. Até lá aparece a água simples, feita em CSS.
+ */
+export async function iniciarAgua(canvas: HTMLCanvasElement): Promise<Agua | null> {
+  await folga();
   const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
   if (!gl || !gl.getExtension('OES_standard_derivatives')) return null;
 
-  const programa = (vert: string, frag: string) => {
+  const paralelo = gl.getExtension('KHR_parallel_shader_compile');
+  const compilar = (vert: string, frag: string) => {
     const p = gl.createProgram()!;
-    for (const [tipo, fonte] of [[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, frag]] as const) {
+    const partes = ([[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, frag]] as const).map(([tipo, fonte]) => {
       const s = gl.createShader(tipo)!;
       gl.shaderSource(s, fonte);
       gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? 'shader');
       gl.attachShader(p, s);
-    }
+      return s;
+    });
     gl.bindAttribLocation(p, 0, 'a');
     gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) ?? 'link');
+    return { p, partes };
+  };
+  // Perguntar o resultado antes da hora faz a página esperar parada. Por isso só
+  // perguntamos "já terminou?", de tempos em tempos.
+  const terminar = async ({ p, partes }: ReturnType<typeof compilar>) => {
+    await new Promise<void>((ok) => {
+      const ver = () => {
+        if (!paralelo || gl.isContextLost() || gl.getProgramParameter(p, paralelo.COMPLETION_STATUS_KHR)) ok();
+        else setTimeout(ver, 30);
+      };
+      setTimeout(ver, paralelo ? 30 : 300);
+    });
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error([gl.getProgramInfoLog(p), ...partes.map((s) => gl.getShaderInfoLog(s))].filter(Boolean).join('\n') || 'link');
     const cache = new Map<string, WebGLUniformLocation | null>();
     return { p, u: (n: string) => (cache.has(n) ? cache.get(n)! : (cache.set(n, gl.getUniformLocation(p, n)), cache.get(n)!)) };
   };
 
-  let raios: ReturnType<typeof programa>, piso: ReturnType<typeof programa>;
+  let raios: Awaited<ReturnType<typeof terminar>>, piso: Awaited<ReturnType<typeof terminar>>;
   try {
-    raios = programa(RAIOS_V, RAIOS_F);
-    piso = programa(PISO_V, PISO_F);
+    const [a, b] = [compilar(RAIOS_V, RAIOS_F), compilar(PISO_V, PISO_F)];
+    raios = await terminar(a);
+    piso = await terminar(b);
   } catch (e) {
     console.warn('Água em WebGL indisponível, usando a versão simples.', e);
     return null;
@@ -281,7 +306,12 @@ export function iniciarAgua(canvas: HTMLCanvasElement): Agua | null {
     desenhar();
   };
 
-  new ResizeObserver(() => { medir(); if (parado.matches) quadroUnico(); else desenhar(); }).observe(canvas);
+  new ResizeObserver(() => {
+    const r = canvas.getBoundingClientRect();
+    if (Math.abs(r.width - largura) < 0.5 && Math.abs(r.height - altura) < 0.5) return; // o primeiro aviso vem sem mudança
+    medir();
+    if (parado.matches) quadroUnico(); else desenhar();
+  }).observe(canvas);
   new IntersectionObserver(([e]) => { visivel = e.isIntersecting; antes = performance.now(); rodar(); }).observe(canvas);
   document.addEventListener('visibilitychange', () => { antes = performance.now(); rodar(); });
   parado.addEventListener('change', () => (parado.matches ? quadroUnico() : rodar()));

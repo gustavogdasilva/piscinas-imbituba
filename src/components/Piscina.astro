@@ -83,7 +83,7 @@ const cenarios = [
 <noscript><style>.estojo { display: none !important; }</style></noscript>
 
 <script>
-  import { iniciarAgua } from '../scripts/agua';
+  import { iniciarAgua, type Agua } from '../scripts/agua';
   import { DPD, VERMELHO_DE_FENOL, corDoReagente } from '../lib/cores';
   import { aparencia, ler, numero } from '../lib/quimica';
 
@@ -95,8 +95,7 @@ const cenarios = [
   const cloro = $<HTMLInputElement>('#cloro');
   const botoes = [...raiz.querySelectorAll<HTMLButtonElement>('.cenarios button')];
 
-  const agua = iniciarAgua(canvas);
-  if (agua) canvas.classList.add('pronta');
+  let agua: Agua | null = null;
 
   const mostrar = () => {
     const vPh = +ph.value;
@@ -154,6 +153,13 @@ const cenarios = [
   caixa.addEventListener('pointerdown', tocar);
   caixa.addEventListener('pointermove', (e) => e.pointerType === 'mouse' && tocar(e));
   mostrar();
+
+  iniciarAgua(canvas).then((pronta) => {
+    if (!pronta) return;
+    agua = pronta;
+    mostrar();
+    canvas.classList.add('pronta');
+  });
 </script>
 
 <style>
