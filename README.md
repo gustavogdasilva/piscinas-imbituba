@@ -39,7 +39,7 @@ Funciona melhor com foto em pé, do peito para cima, com pelo menos 400 × 480 p
 
 | Tipo | Nome | Valor |
 | --- | --- | --- |
-| CNAME | www | gugu1fps.github.io |
+| CNAME | www | gustavogdasilva.github.io |
 | A | @ | 185.199.108.153 |
 | A | @ | 185.199.109.153 |
 | A | @ | 185.199.110.153 |
