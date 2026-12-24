@@ -24,8 +24,9 @@ const cenarios = [
   <div class="texto">
     <h1 id="titulo">Químicos responsáveis pela água da sua piscina</h1>
     <p class="lide">
-      Assumimos a responsabilidade técnica da piscina do seu condomínio, hotel, clube ou academia. Visitamos toda
-      semana, treinamos quem cuida da água no dia a dia e deixamos os registros em ordem para a Vigilância Sanitária.
+      <strong>Água cristalina, com equilíbrio químico e segurança sanitária.</strong> Assumimos a responsabilidade
+      técnica da piscina do seu condomínio, hotel, clube ou academia, de acordo com a resolução da Vigilância
+      Sanitária de SC.
     </p>
     <div class="acoes">
       <a class="btn" href={linkWhats(MENSAGEM_PADRAO)}><IconeZap /> Pedir proposta no WhatsApp</a>
@@ -171,6 +172,7 @@ const cenarios = [
   .texto { grid-area: 1 / 2 / 2 / 3; padding: clamp(28px, 5vh, 72px) clamp(0px, 3vw, 56px) clamp(36px, 5vh, 60px) 0; }
   h1 { font-size: clamp(38px, 5.3vw, 72px); line-height: 1.02; letter-spacing: -0.022em; }
   .lide { margin-top: 22px; max-width: 35em; font-size: clamp(18px, 1.45vw, 20px); line-height: 1.55; color: var(--tinta-2); }
+  .lide strong { font-weight: 650; color: var(--tinta); }
   .acoes { margin-top: 30px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
   .onde { margin-top: 18px; font-size: 16px; color: var(--tinta-2); }
 

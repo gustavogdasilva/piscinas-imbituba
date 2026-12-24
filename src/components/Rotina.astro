@@ -3,24 +3,31 @@ import { url } from '../lib/url';
 
 const ritmo = [
   {
+    quando: 'No começo',
+    quem: 'Avaliação do tratamento',
+    texto:
+      'Vemos como a água é tratada hoje, o tamanho da piscina e quem usa. Quando existe um processo mais adequado para o seu tipo de local, sugerimos a mudança.',
+    cor: 'comeco',
+  },
+  {
     quando: 'Todo dia',
     quem: 'Quem cuida da piscina no local',
     texto:
-      'Mede pH, cloro livre e temperatura, faz a limpeza e anota na ficha. Pode ser o zelador, o piscineiro ou alguém da equipe do hotel. Nós treinamos essa pessoa.',
+      'Mede pH, cloro livre e temperatura, faz a limpeza e anota na ficha. A norma permite que seja o zelador, o piscineiro ou alguém da equipe, desde que treinado. Nós treinamos.',
     cor: 'caneta',
   },
   {
     quando: 'Toda semana',
     quem: 'Nós, na sua piscina',
     texto:
-      'Conferimos as anotações, avaliamos a água, orientamos o que ajustar no tratamento e tiramos as dúvidas de quem opera.',
+      'Conferimos as anotações, avaliamos a água e dizemos que produto usar, em que quantidade e quando. Também tiramos as dúvidas de quem opera.',
     cor: 'visita',
   },
   {
     quando: 'Todo mês',
     quem: 'Laboratório e assinatura',
     texto:
-      'Coletamos a amostra para a análise microbiológica e levamos ao laboratório. O responsável técnico confere, assina e data a ficha.',
+      'Coletamos a amostra para a análise microbiológica, levamos ao laboratório e lemos o laudo. O responsável técnico confere, assina e data a ficha.',
     cor: 'mes',
   },
 ];
@@ -41,10 +48,10 @@ const linhas = [
 <section class="faixa" id="rotina" aria-labelledby="rotina-t">
   <div class="dentro">
     <div class="texto">
-      <h2 id="rotina-t">Da medição de hoje à assinatura do mês</h2>
+      <h2 id="rotina-t">O que o responsável técnico faz na sua piscina</h2>
       <p class="intro">
-        A norma de SC permite que alguém do próprio local faça as medições diárias, desde que seja capacitado e trabalhe
-        sob supervisão de um responsável técnico. É assim que organizamos o trabalho.
+        Pela norma de SC, piscina coletiva só pode funcionar com um responsável técnico habilitado. É ele quem define o
+        tratamento, lê o laudo do laboratório e responde pela qualidade da água.
       </p>
       <ol>
         {ritmo.map((r) => (
@@ -96,6 +103,7 @@ const linhas = [
   ol { margin-top: 36px; display: grid; gap: 26px; }
   li { position: relative; padding-left: 38px; }
   li::before { content: ''; position: absolute; left: 0; top: 4px; width: 20px; height: 20px; border-radius: 5px; background: var(--c); }
+  .comeco { --c: var(--petroleo); }
   .caneta { --c: var(--caneta); }
   .visita { --c: #35c0d2; }
   .mes { --c: var(--fenol); }

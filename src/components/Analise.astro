@@ -1,0 +1,190 @@
+---
+import { linkWhats } from '../dados';
+import Pictograma from './Pictograma.astro';
+
+// Colônias na membrana da amostra 2: [x, y, raio, tipo], a partir do centro. e = E. coli, c = outros coliformes.
+const colonias: [number, number, number, 'e' | 'c'][] = [
+  [-22, -30, 4.6, 'e'], [14, -13, 5.2, 'e'], [-39, 7, 4.2, 'e'], [31, 21, 4.8, 'e'], [-8, 38, 4.4, 'e'],
+  [-5, -46, 3.6, 'c'], [29, -35, 4.2, 'c'], [-29, -10, 3.3, 'c'], [1, 6, 4.6, 'c'], [45, -7, 3.6, 'c'], [-20, 23, 4, 'c'],
+  [13, 31, 3.4, 'c'], [38, 38, 3.6, 'c'], [-43, -23, 3.2, 'c'], [19, 50, 3, 'c'], [-35, 38, 3.6, 'c'], [51, 13, 3, 'c'],
+];
+const amostras = [
+  { n: 1, ok: true, titulo: 'Dentro da norma', texto: 'Nenhuma colônia' },
+  { n: 2, ok: false, titulo: 'Fora da norma', texto: 'Coliformes e <i lang="la">E. coli</i>' },
+];
+const ajuda = linkWhats('Olá! Vim pelo site. Não encontrei o resultado da análise microbiológica da minha piscina e quero conversar sobre isso.');
+---
+
+<section class="faixa" id="analise" aria-labelledby="analise-t">
+  <div class="dentro">
+    <div class="abre">
+      <h2 id="analise-t">O que a água cristalina não mostra</h2>
+      <p class="intro">
+        A norma de SC pede duas coisas da água: boa aparência e segurança para a saúde. A aparência se vê da borda. A
+        segurança depende de dois controles.
+      </p>
+    </div>
+
+    <figure>
+      <p class="passo">A olho nu, as duas são iguais</p>
+      <div class="par" role="img" aria-label="Dois frascos de amostra, um de cada piscina, com água igualmente transparente">
+        {amostras.map(({ n }) => (
+          <svg class="frasco" viewBox="0 0 170 246">
+            <defs>
+              <linearGradient id={`agua-${n}`}><stop offset="0" stop-color="#8fd6e0" /><stop offset="0.45" stop-color="#d3f5f7" /><stop offset="1" stop-color="#86cdd9" /></linearGradient>
+              <clipPath id={`dentro-${n}`}><path d="M23 106H147V222Q147 237 132 237H38Q23 237 23 222Z" /></clipPath>
+            </defs>
+            <path d="M62 50V60C62 74 22 72 22 100V222Q22 238 38 238H132Q148 238 148 222V100C148 72 108 74 108 60V50Z" fill="#fff" fill-opacity="0.55" />
+            <g clip-path={`url(#dentro-${n})`}>
+              <rect x="20" y="104" width="130" height="136" fill={`url(#agua-${n})`} opacity="0.86" />
+              <path d="M20 133Q85 141 150 133M20 164Q85 172 150 164M20 195Q85 203 150 195M20 224Q85 232 150 224M33 104V240M53 104V240M85 104V240M117 104V240M137 104V240" fill="none" stroke="#fff" stroke-width="2" opacity="0.7" />
+            </g>
+            <ellipse cx="85" cy="106" rx="62" ry="7.500" fill="#e6fbfc" stroke="#56b7c6" stroke-width="1.500" />
+            <path d="M35 124V212" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity="0.9" />
+            <path d="M62 50V60C62 74 22 72 22 100V222Q22 238 38 238H132Q148 238 148 222V100C148 72 108 74 108 60V50" fill="none" stroke="#0a3a47" stroke-width="3" />
+            <rect x="51" y="43" width="68" height="10" rx="4" fill="#16337f" />
+            <rect x="55" y="12" width="60" height="32" rx="6" fill="#1f43a6" />
+            <path d="M65 18V38M75 18V38M85 18V38M95 18V38M105 18V38" stroke="#16337f" stroke-width="3" stroke-linecap="round" />
+            <g transform="rotate(-2 91 178)">
+              <rect x="43" y="156" width="98" height="44" rx="3" fill="#fff" stroke="#0a3a4740" stroke-width="1.500" />
+              <text class="mao" x="92" y="187" text-anchor="middle">piscina {n}</text>
+            </g>
+          </svg>
+        ))}
+      </div>
+      <div class="bancada" aria-hidden="true"></div>
+
+      <p class="passo">No laboratório, a diferença aparece</p>
+      <div class="par">
+        {amostras.map(({ n, ok, titulo, texto }) => (
+          <div class:list={['laudo', { ruim: !ok }]}>
+            <svg viewBox="0 0 224 224" aria-hidden="true">
+              <defs>
+                <pattern id={`grade-${n}`} width="12" height="12" patternUnits="userSpaceOnUse" x="4" y="4"><path d="M12 0H0V12" fill="none" stroke="#0a3a47" stroke-width="1" opacity="0.28" /></pattern>
+                <path id={`arco-${n}`} d="M26 110a84 84 0 0 0 168 0" />
+              </defs>
+              <circle cx="120" cy="121" r="101" fill="#0a3a47" opacity="0.15" />
+              <circle cx="110" cy="110" r="101" fill="#e9f8f9" stroke="#0a3a47" stroke-width="3" />
+              <circle cx="110" cy="110" r="94" fill="#f1cf7c" stroke="#0a3a47" stroke-width="1.500" />
+              <circle cx="110" cy="110" r="89" fill="none" stroke="#fff" stroke-width="3" opacity="0.45" />
+              <circle cx="110" cy="110" r="64" fill="#fff" stroke="#c9a04a" stroke-width="1.500" />
+              <circle cx="110" cy="110" r="63" fill={`url(#grade-${n})`} />
+              {!ok && colonias.map(([x, y, r, tipo]) => (
+                <g transform={`translate(${110 + x} ${110 + y})`}><circle class={tipo} r={r * 1.15} /><circle cx={-r * 0.35} cy={-r * 0.35} r={r * 0.3} fill="#fff" opacity="0.65" /></g>
+              ))}
+              <path d="M30 88A83 83 0 0 1 76 34M86 30.500A83 83 0 0 1 96 28.200" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity="0.92" />
+              <text class="mao menor"><textPath href={`#arco-${n}`} startOffset="50%" text-anchor="middle">piscina {n}, 24 h a 35 °C</textPath></text>
+            </svg>
+            <p><strong>{titulo}</strong> <span set:html={texto} /></p>
+          </div>
+        ))}
+      </div>
+      <figcaption>
+        Desenho ilustrativo. O laboratório filtra a amostra e, depois de um dia na estufa, cada bactéria vira uma
+        colônia visível.
+      </figcaption>
+    </figure>
+
+    <ul>
+      <li>
+        <Pictograma nome="reagentes" tamanho={64} />
+        <div>
+          <h3>Controle químico</h3>
+          <p class="quando">Todo dia, com o estojo de teste</p>
+          <p>
+            Mostra se o cloro está desinfetando e se a água não irrita a pele nem ataca metais. Com essa leitura indicamos o
+            produto certo, na quantidade que cada situação pede. Além da qualidade, isso ajuda a reduzir o custo do
+            tratamento.
+          </p>
+        </div>
+      </li>
+      <li>
+        <Pictograma nome="lamina" tamanho={64} />
+        <div>
+          <h3>Controle microbiológico</h3>
+          <p class="quando">Todo mês, no laboratório</p>
+          <p>
+            Mostra se há coliformes, <i lang="la">E. coli</i> ou <i lang="la">Staphylococcus aureus</i>. A norma não aceita
+            nenhuma dessas bactérias, e qualquer uma delas pode estar numa água transparente. Coletamos a amostra, lemos o
+            laudo e corrigimos o tratamento quando for preciso.
+          </p>
+        </div>
+      </li>
+    </ul>
+
+    <div class="aviso" data-sem-botao>
+      <Pictograma nome="ficha" tamanho={64} />
+      <div>
+        <h3>Procure o laudo da sua piscina</h3>
+        <p>O resultado da análise do mês precisa ficar à vista dos banhistas, pelo art. 16 da norma. Se não encontrar o seu, fale com a gente.</p>
+      </div>
+      <a class="btn" href={ajuda}>Não encontrei o meu</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  section { background: repeating-linear-gradient(90deg, #ffffff8c 0 2px, #0000 2px 48px), repeating-linear-gradient(#ffffff8c 0 2px, #0000 2px 48px), #e4f4f6; }
+  .dentro {
+    display: grid; grid-template: 'figura .' 1fr 'figura abre' auto 'figura lista' auto 'figura .' 1fr 'aviso aviso' auto / minmax(0, 480px) minmax(0, 1fr);
+    column-gap: clamp(40px, 6.5vw, 104px);
+  }
+  .abre { grid-area: abre; }
+  figure { grid-area: figura; }
+  ul { grid-area: lista; margin-top: 38px; display: grid; gap: 34px; align-content: start; }
+  .aviso { grid-area: aviso; }
+
+  .passo { font-size: 19px; font-weight: 650; line-height: 1.3; }
+  .par { display: grid; grid-template-columns: 1fr 1fr; justify-items: center; gap: 0 20px; }
+  .frasco { width: min(160px, 100%); margin-top: 14px; }
+  .bancada {
+    /* a mesma borda de pedra da piscina, agora como bancada; na tela larga ela vem da esquerda */
+    height: 34px; margin: -4px 0 30px min(-1 * var(--margem), (var(--coluna) - 100vw) / 2);
+    background: repeating-linear-gradient(90deg, #0000 0 198px, #a59d8b59 198px 200px), linear-gradient(#f1eee6, var(--cimento) 70%, #bdb6a5 70% 100%);
+  }
+  .laudo { width: 100%; max-width: 208px; }
+  .laudo svg { width: 100%; margin-top: 14px; }
+  .laudo p { margin-top: 8px; line-height: 1.35; }
+  .laudo strong { display: flex; align-items: center; gap: 8px; font-size: 19px; line-height: 1.2; }
+  .laudo strong::before {
+    content: '✓'; flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--petroleo); color: #fff; font-size: 14px; font-weight: 700;
+  }
+  .laudo span { display: block; margin-top: 3px; padding-left: 30px; color: var(--tinta-2); }
+  .ruim strong { color: #9c2a10; }
+  .ruim strong::before { content: '!'; background: #9c2a10; }
+  .mao { font: 28px/1 var(--mao); fill: var(--caneta); }
+  .menor { font-size: 19px; }
+  .e { fill: #3d2f9c; }
+  .c { fill: #c9355f; }
+  figcaption { margin-top: 22px; text-wrap: pretty; font-size: 15px; line-height: 1.45; color: var(--tinta-2); }
+
+  li { display: flex; gap: 20px; align-items: flex-start; }
+  li h3 { padding-top: 3px; }
+  li p { margin-top: 6px; color: var(--tinta-2); }
+  li .quando { margin-top: 2px; font-weight: 600; color: var(--tinta); }
+
+  .aviso {
+    display: grid; grid-template-columns: auto 1fr auto; gap: 14px 26px; align-items: center; margin-top: clamp(40px, 5vw, 64px);
+    padding: 30px 38px; border-radius: 20px; background: #fff;
+    box-shadow: inset 0 0 0 7px #fff, inset 0 0 0 11px var(--caneta), 12px 14px 0 rgb(4 34 44 / 0.16);
+  }
+  .aviso p { margin-top: 4px; max-width: 40em; line-height: 1.5; color: var(--tinta-2); }
+  .aviso .btn { background: var(--caneta); }
+  .aviso .btn:hover { background: #16337f; }
+
+  @media (max-width: 999px) {
+    .dentro { grid-template: 'abre' auto 'figura' auto 'lista' auto 'aviso' auto / minmax(0, 1fr); }
+    figure { width: min(100%, 520px); margin: 40px auto 0; }
+    .bancada { margin-inline: calc((min(100vw - 2 * var(--margem), 520px) - 100vw) / 2); }
+  }
+  @media (max-width: 640px) {
+    li { gap: 15px; }
+    li :global(.pic) { width: 54px; height: 54px; }
+    .aviso { grid-template-columns: auto 1fr; gap: 16px; padding: 28px 24px; box-shadow: inset 0 0 0 6px #fff, inset 0 0 0 9px var(--caneta), 8px 10px 0 rgb(4 34 44 / 0.16); }
+    .aviso :global(.pic) { width: 54px; height: 54px; align-self: start; }
+    .aviso .btn { grid-column: 1 / -1; }
+    .par { gap: 0 12px; }
+    .laudo strong { font-size: 17px; }
+  }
+</style>

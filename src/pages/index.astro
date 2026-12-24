@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Piscina from '../components/Piscina.astro';
+import Analise from '../components/Analise.astro';
 import Rotina from '../components/Rotina.astro';
 import Raias from '../components/Raias.astro';
 import Servicos from '../components/Servicos.astro';
@@ -26,16 +27,17 @@ const esquema = {
   ...(dados.email && { email: dados.email }),
   ...(dados.instagram && { sameAs: [`https://www.instagram.com/${dados.instagram}/`] }),
   employee: dados.equipe.map((m) => ({ '@type': 'Person', name: m.nome, jobTitle: m.titulo, identifier: `${m.registro}, XIII Região` })),
-  makesOffer: ['Responsabilidade técnica de piscinas coletivas', 'Acompanhamento de lagos ornamentais', 'Gestão operacional de estações de tratamento de efluentes']
+  makesOffer: ['Responsabilidade técnica de piscinas coletivas', 'Controle químico e microbiológico da água de piscinas', 'Acompanhamento de lagos ornamentais', 'Gestão operacional de estações de tratamento de efluentes']
     .map((name) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name } })),
 };
 ---
 <Base
   titulo={`Responsável técnico para piscinas em ${regiao} | ${dados.nome}`}
-  descricao={`Químicos com registro no CRQ assumem a responsabilidade técnica da piscina do seu condomínio, hotel, clube ou academia em ${cidades.slice(0, 3).join(', ')} e região.`}
+  descricao={`Responsabilidade técnica de piscinas em ${cidades.slice(0, 3).join(', ')} e região, com controle químico e microbiológico da água, de acordo com a norma da Vigilância Sanitária.`}
   esquema={esquema}
 >
   <Piscina />
+  <Analise />
   <Rotina />
   <Raias />
   <Servicos />

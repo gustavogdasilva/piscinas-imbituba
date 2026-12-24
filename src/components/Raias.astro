@@ -32,6 +32,7 @@ const raias = [
 <section id="para-quem" aria-labelledby="raias-t">
   <div class="dentro">
     <h2 id="raias-t">O que muda em cada lugar</h2>
+    <p class="intro">Movimento, temperatura e público mudam o tratamento. Por isso avaliamos cada lugar antes de sugerir qualquer mudança.</p>
   </div>
   <ul>
     {raias.map((r) => (
@@ -69,6 +70,7 @@ const raias = [
     background: repeating-linear-gradient(90deg, #ffffff12 0 1.500px, #0000 1.500px 40px), repeating-linear-gradient(#ffffff12 0 1.500px, #0000 1.500px 40px), #0a6780;
   }
   section > .dentro { padding-inline: var(--margem); max-width: calc(var(--coluna) + 2 * var(--margem)); }
+  .intro { color: #d5e6ea; }
   ul { margin-top: clamp(30px, 3.6vw, 52px); }
   li { position: relative; padding: clamp(28px, 2.8vw, 40px) var(--margem) clamp(26px, 2.6vw, 38px); }
   /* corda da raia: flutuadores vermelhos e brancos num cabo */
