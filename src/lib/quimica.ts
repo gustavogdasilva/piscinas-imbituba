@@ -43,7 +43,7 @@ const FRASES: Record<Situacao, Record<Situacao, [string, string]>> = {
   },
   baixo: {
     ok: ['Bonita, mas ácida', 'Parece limpa e engana: irrita os olhos e corrói bomba, escada e rejunte.'],
-    baixo: ['Ácida e sem proteção', 'Agride metais e rejunte e não tem cloro para segurar algas e bactérias.'],
+    baixo: ['Ácida e com pouco cloro', 'Agride metais e rejunte, e o cloro não dá conta de algas e bactérias.'],
     alto: ['Ácida e com cloro demais', 'A combinação que mais irrita quem nada e mais ataca os equipamentos.'],
   },
   alto: {
