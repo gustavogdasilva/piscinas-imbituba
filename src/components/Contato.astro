@@ -1,0 +1,132 @@
+---
+import { dados, linkWhats, whatsFormatado } from '../dados';
+import { LUGARES, PEDIDO_INICIAL, QUANTAS, TEM_RT, montarMensagem } from '../lib/mensagem';
+import IconeZap from './IconeZap.astro';
+import Mapa from './Mapa.astro';
+
+const inicial = montarMensagem({ ...PEDIDO_INICIAL, cidade: dados.cidadeBase });
+const cidades = [dados.cidadeBase, ...dados.cidadesVizinhas];
+const grupos = [
+  { nome: 'lugar', titulo: 'Onde fica a piscina?', opcoes: LUGARES, marcado: PEDIDO_INICIAL.lugar },
+  { nome: 'piscinas', titulo: 'Quantas piscinas?', opcoes: QUANTAS, marcado: PEDIDO_INICIAL.piscinas },
+  { nome: 'rt', titulo: 'Já tem responsável técnico?', opcoes: TEM_RT, marcado: PEDIDO_INICIAL.rt },
+];
+---
+
+<section id="contato" aria-labelledby="contato-t">
+  <div class="esquerda">
+    <h2 id="contato-t">Conte como é a sua piscina</h2>
+    <p class="abre">Marque as opções e a mensagem fica pronta para enviar pelo seu WhatsApp. Depois combinamos uma visita e mandamos a proposta por escrito.</p>
+
+    <form data-numero={dados.whatsapp} autocomplete="on">
+      {grupos.map((g) => (
+        <fieldset class={g.nome}>
+          <legend>{g.titulo}</legend>
+          <div class="opcoes">
+            {g.opcoes.map(([v, t]) => (
+              <label><input type="radio" name={g.nome} value={v} checked={v === g.marcado} /><span>{t}</span></label>
+            ))}
+          </div>
+        </fieldset>
+      ))}
+      <fieldset class="extras">
+        <legend>Tem mais alguma água para cuidar?</legend>
+        <div class="opcoes">
+          <label><input type="checkbox" name="lago" /><span>Lago ornamental</span></label>
+          <label><input type="checkbox" name="ete" /><span>Estação de efluentes</span></label>
+        </div>
+      </fieldset>
+      <div class="linha">
+        <label class="campo"><span>Cidade</span>
+          <select name="cidade">{cidades.map((c) => <option>{c}</option>)}<option value="outra">Outra na região</option></select>
+        </label>
+        <label class="campo"><span>Seu nome <small>(opcional)</small></span><input type="text" name="nome" autocomplete="given-name" maxlength="60" /></label>
+      </div>
+    </form>
+
+    <div class="envio">
+      <div class="balao" role="status" aria-label="Sua mensagem"><p data-previa>{inicial}</p></div>
+      <a class="btn" data-enviar href={linkWhats(inicial)}><IconeZap /> Abrir no WhatsApp</a>
+      <p class="nota">
+        Este site não guarda nada do que você marca aqui.
+        {whatsFormatado() && <> Prefere ligar ou escrever direto? <b>{whatsFormatado()}</b>.</>}
+        {dados.email && <> E-mail: <a href={`mailto:${dados.email}`}>{dados.email}</a>.</>}
+      </p>
+    </div>
+  </div>
+  <figure class="onde">
+    <Mapa />
+    <figcaption>Malha municipal: IBGE</figcaption>
+  </figure>
+</section>
+
+<script>
+  import { montarMensagem } from '../lib/mensagem';
+  const form = document.querySelector<HTMLFormElement>('#contato form')!;
+  const previa = document.querySelector<HTMLElement>('[data-previa]')!;
+  const enviar = document.querySelector<HTMLAnchorElement>('[data-enviar]')!;
+  const montar = () => {
+    const d = new FormData(form);
+    const v = (n: string) => String(d.get(n) ?? '');
+    const texto = montarMensagem({
+      lugar: v('lugar'), cidade: v('cidade'), piscinas: v('piscinas'), rt: v('rt'), nome: v('nome'),
+      lago: d.has('lago'), ete: d.has('ete'),
+    });
+    previa.textContent = texto;
+    enviar.href = `https://wa.me/${form.dataset.numero}?text=${encodeURIComponent(texto)}`;
+  };
+  form.addEventListener('input', montar);
+  form.addEventListener('submit', (e) => { e.preventDefault(); enviar.click(); });
+  montar();
+</script>
+
+<style>
+  section { display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr); background: var(--petroleo); color: #fff; }
+  .esquerda {
+    padding: clamp(52px, 6.5vw, 100px) clamp(28px, 4vw, 70px) clamp(52px, 6vw, 92px) max(var(--margem), calc((100vw - var(--coluna)) / 2));
+  }
+  .abre { margin-top: 14px; max-width: 32em; font-size: 18px; color: #c3dde2; }
+  form { margin-top: 30px; display: grid; gap: 22px; }
+  fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+  legend, .campo > span { padding: 0; margin-bottom: 9px; font-weight: 600; }
+  .opcoes { display: flex; flex-wrap: wrap; gap: 8px; }
+  .lugar .opcoes { max-width: 440px; }
+  .opcoes label { position: relative; }
+  .opcoes input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .opcoes span {
+    display: flex; align-items: center; gap: 9px; min-height: 46px; padding: 8px 16px; border: 2px solid #6fa3af; border-radius: 9px; font-weight: 600; font-size: 16.500px; line-height: 1.2;
+  }
+  .opcoes label:hover span { border-color: #fff; }
+  .opcoes input:checked + span { background: #c5edf0; border-color: #c5edf0; color: var(--tinta); }
+  .opcoes input:focus-visible + span { outline: 3px solid var(--fenol-claro); outline-offset: 3px; }
+  .extras span::before {
+    content: ''; width: 18px; height: 18px; border: 2px solid currentColor; border-radius: 4px;
+    background: linear-gradient(currentColor 0 0) center / 0 0 no-repeat;
+  }
+  .extras input:checked + span::before { background-size: 8px 8px; }
+  .linha { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 560px; }
+  .campo { display: grid; }
+  .campo small { font-size: 15px; font-weight: 400; color: #c3dde2; }
+  .campo input, .campo select { width: 100%; min-width: 0; min-height: 50px; padding: 8px 14px; border: 2px solid #6fa3af; border-radius: 9px; background: #fff; color: var(--tinta); }
+  .campo :is(input, select):focus-visible { outline: 3px solid var(--fenol-claro); outline-offset: 2px; }
+
+  .envio { margin-top: 32px; display: grid; justify-items: start; gap: 18px; max-width: 560px; }
+  .balao { position: relative; margin-left: 14px; padding: 15px 18px 16px; min-height: 8.1em; width: calc(100% - 14px); border-radius: 0 14px 14px 14px; background: #dcf8c9; color: #10252b; }
+  .balao::before { content: ''; position: absolute; left: -14px; top: 0; border-style: solid; border-width: 0 15px 15px 0; border-color: #0000 #dcf8c9 #0000 #0000; }
+  .balao p { white-space: pre-line; line-height: 1.45; }
+  .nota { font-size: 15.500px; line-height: 1.5; color: #c3dde2; }
+
+  .onde { position: relative; min-height: 420px; overflow: hidden; }
+  .onde :global(svg) { position: absolute; inset: 0; }
+  figcaption { position: absolute; left: 12px; bottom: 8px; font-size: 12.500px; color: #06303b; }
+
+  @media (max-width: 960px) {
+    section { grid-template-columns: minmax(0, 1fr); }
+    .esquerda { padding-inline: var(--margem); }
+    .onde { height: min(135vw, 640px); }
+  }
+  @media (max-width: 480px) {
+    .linha { grid-template-columns: 1fr; }
+    .envio .btn { width: 100%; }
+  }
+</style>

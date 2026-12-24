@@ -1,0 +1,215 @@
+---
+import Base from '../../layouts/Base.astro';
+import BotaoZap from '../../components/BotaoZap.astro';
+import Pictograma from '../../components/Pictograma.astro';
+import { dados } from '../../dados';
+import { url } from '../../lib/url';
+
+const extras = [
+  ['crianca', 'Criança só entra com um adulto responsável', 'Criança só com adulto', true],
+  ['correr', 'Não corra na borda', 'Não correr', true],
+  ['vidro', 'Não traga garrafas nem copos de vidro', 'Sem vidro', true],
+  ['animal', 'Não traga animais para a área da piscina', 'Sem animais', false],
+] as const;
+const endereco = new URL(url(), Astro.site).href.replace(/^https?:\/\//, '').replace(/\/$/, '');
+---
+<Base
+  titulo={`Placa de regras da piscina com lotação, para imprimir | ${dados.nome}`}
+  descricao="Calcule quantos banhistas cabem na sua piscina pela norma de SC (art. 24) e imprima de graça a placa de regras em A4 ou A3."
+>
+  <section class="faixa topo">
+    <div class="dentro grade">
+      <div class="lado">
+        <h1>Placa de regras da piscina</h1>
+        <p class="intro">
+          A norma de SC manda deixar as regras à vista, com o número máximo de banhistas. Preencha as medidas e imprima.
+        </p>
+        <form class="so-js">
+          <div class="dois">
+            <label><span>Comprimento (m)</span><input name="comp" inputmode="decimal" value="12" maxlength="6" /></label>
+            <label><span>Largura (m)</span><input name="larg" inputmode="decimal" value="6" maxlength="6" /></label>
+          </div>
+          <p class="dica">Piscina com formato irregular? <label class="linhinha">Escreva a área da água, em m²: <input name="area" inputmode="decimal" maxlength="7" aria-label="Área da água em metros quadrados" /></label></p>
+          <div class="dois">
+            <label><span>Parte mais rasa (m)</span><input name="raso" inputmode="decimal" value="1,20" maxlength="5" /></label>
+            <label><span>Parte mais funda (m)</span><input name="fundo" inputmode="decimal" value="1,40" maxlength="5" /></label>
+          </div>
+          <fieldset>
+            <legend>O piso em volta da piscina ocupa</legend>
+            <label class="op"><input type="radio" name="piso" value="0" checked /> menos espaço que a água, ou não sei</label>
+            <label class="op"><input type="radio" name="piso" value="1" /> o mesmo espaço que a água, ou mais</label>
+            <label class="op"><input type="radio" name="piso" value="2" /> o dobro do espaço da água, ou mais</label>
+          </fieldset>
+          <div class="dois">
+            <label><span>Nome do local</span><input name="local" maxlength="42" /></label>
+            <label><span>Horário</span><input name="hora" placeholder="8h às 22h" maxlength="42" /></label>
+          </div>
+          <fieldset>
+            <legend>Regras do seu regulamento <small>(não vêm da norma)</small></legend>
+            {extras.map(([id, , curto, marcado]) => <label class="op"><input type="checkbox" name="extra" value={id} checked={marcado} /> {curto}</label>)}
+          </fieldset>
+          <p class="erro" role="alert" hidden></p>
+          <button class="btn" type="submit">Imprimir ou salvar em PDF</button>
+          <p class="dica">Para fazer em A3, escolha esse papel na impressora. Vale plastificar.</p>
+        </form>
+        <noscript><p class="dica">Ative o JavaScript para calcular a lotação e montar a placa.</p></noscript>
+      </div>
+
+      <div class="quadro">
+        <article class="folha" aria-label="Prévia da placa">
+          <header><b>Regras da piscina</b><span data-local></span></header>
+          <ul>
+            <li><Pictograma nome="banho" /><p>Tome banho antes de entrar</p></li>
+            <li><Pictograma nome="oleo" /><p>Não use óleos nem cremes</p></li>
+            <li><Pictograma nome="ferimento" /><p>Não entre com ferimento aberto, curativo, olhos inflamados ou problema de pele</p></li>
+            {extras.map(([id, texto, , marcado]) => <li data-extra={id} hidden={!marcado}><Pictograma nome={id} /><p>{texto}</p></li>)}
+          </ul>
+          <div class="lotacao">
+            <strong data-lot>36</strong>
+            <p><b>banhistas ao mesmo tempo, no máximo</b><span data-regra>1 para cada 2,0 m² de água</span></p>
+          </div>
+          <div class="agua">
+            <p>Profundidade <b data-prof>de 1,20 m a 1,40 m</b></p>
+            <p data-caixa-hora hidden>Horário <b data-hora></b></p>
+          </div>
+          <footer>
+            <span>Resolução Normativa DIVS/SES/SUV nº 4/2022, arts. 23 e 24</span>
+            {!dados.nomeProvisorio && <span>{dados.nome}, {endereco}</span>}
+          </footer>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="faixa conta" aria-labelledby="conta-t">
+    <div class="dentro">
+      <h2 id="conta-t">Como a conta é feita</h2>
+      <p class="intro">A norma define quantos metros quadrados de água cada banhista precisa ter. Quanto mais piso em volta e mais rasa a piscina, mais gente cabe.</p>
+      <div class="rola" tabindex="0" role="region" aria-label="Tabela de área por banhista">
+        <table>
+          <caption class="so-leitor">Área de água por banhista (art. 24, tabela 1)</caption>
+          <thead><tr><th scope="col">Piso em volta, comparado com a água</th><th scope="col">Até 1,50 m de fundura</th><th scope="col">Mais de 1,50 m</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Menor</th><td>2,0 m²</td><td>4,0 m²</td></tr>
+            <tr><th scope="row">Igual ou maior</th><td>1,5 m²</td><td>3,0 m²</td></tr>
+            <tr><th scope="row">O dobro ou mais</th><td>1,0 m²</td><td>2,0 m²</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="dica">A tabela não vale para piscinas desportivas nem de uso terapêutico. <a href={url('norma/')}>Ver o resto da norma</a></p>
+    </div>
+  </section>
+  <BotaoZap />
+</Base>
+
+<noscript><style>.so-js { display: none !important; }</style></noscript>
+
+<script>
+  import { numero } from '../../lib/quimica';
+  const form = document.querySelector<HTMLFormElement>('form')!;
+  const folha = document.querySelector<HTMLElement>('.folha')!;
+  const $ = (s: string) => folha.querySelector<HTMLElement>(s)!;
+  const erro = form.querySelector<HTMLElement>('.erro')!;
+  const TABELA = [[2, 4], [1.5, 3], [1, 2]];
+  const lerNum = (t: string) => { const v = Number(t.trim().replace(',', '.')); return Number.isFinite(v) && v > 0 ? v : 0; };
+  const metros = (v: number) => `${v.toFixed(2).replace('.', ',')} m`;
+
+  const montar = () => {
+    const d = new FormData(form);
+    const v = (n: string) => String(d.get(n) ?? '');
+    const area = lerNum(v('area')) || lerNum(v('comp')) * lerNum(v('larg'));
+    const raso = lerNum(v('raso')), fundo = lerNum(v('fundo')) || raso;
+    const porPessoa = TABELA[+v('piso')][Math.max(raso, fundo) > 1.5 ? 1 : 0];
+    const lot = Math.floor(area / porPessoa + 1e-9);
+    const problema = !area ? 'Preencha o comprimento e a largura, ou a área da água.'
+      : !fundo ? 'Preencha a profundidade.'
+      : area > 5000 ? 'Confira as medidas: a área passou de 5.000 m².'
+      : fundo > 6 || raso > 6 ? 'Confira a profundidade. Ela deve estar em metros, como 1,40.' : '';
+    erro.textContent = problema; erro.hidden = !problema;
+    folha.toggleAttribute('data-falta', Boolean(problema));
+    $('[data-lot]').textContent = problema ? '?' : String(lot);
+    $('[data-regra]').textContent = `1 para cada ${numero(porPessoa)} m² de água`;
+    const [a, b] = [raso || fundo, fundo].sort((x, y) => x - y);
+    $('[data-prof]').textContent = !fundo ? '' : a === b ? metros(a) : `de ${metros(a)} a ${metros(b)}`;
+    $('[data-local]').textContent = v('local').trim();
+    $('[data-hora]').textContent = v('hora').trim();
+    $('[data-caixa-hora]').hidden = !v('hora').trim();
+    const extras = d.getAll('extra');
+    folha.querySelectorAll<HTMLElement>('[data-extra]').forEach((li) => { li.hidden = !extras.includes(li.dataset.extra!); });
+    folha.dataset.regras = String(3 + extras.length);
+    return !problema;
+  };
+  form.addEventListener('input', montar);
+  form.addEventListener('submit', (e) => { e.preventDefault(); if (montar()) print(); else erro.scrollIntoView({ block: 'center' }); });
+  montar();
+</script>
+
+<style>
+  h1 { font-size: clamp(34px, 4vw, 54px); line-height: 1.05; letter-spacing: -0.02em; }
+  .topo { padding-top: clamp(32px, 4.4vw, 64px); }
+  .grade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 600px); gap: 48px clamp(36px, 6vw, 96px); align-items: start; }
+  form { margin-top: 28px; display: grid; gap: 20px; }
+  .dois { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .dois label { display: grid; gap: 6px; font-weight: 600; font-size: 16.500px; line-height: 1.3; }
+  input:not([type='radio'], [type='checkbox']) { width: 100%; min-width: 0; min-height: 50px; padding: 8px 14px; border: 2px solid #0a3a4780; border-radius: 9px; background: #fff; font-weight: 500; font-size: 18px; }
+  input::placeholder { color: #5f7a83; }
+  .linhinha { display: inline; }
+  .linhinha input { display: inline-block; width: 6em !important; min-height: 40px !important; padding: 4px 10px !important; margin-left: 4px; }
+  .dica { font-size: 16px; color: var(--tinta-2); line-height: 1.5; }
+  .dica a { color: var(--tinta); font-weight: 600; }
+  fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+  legend { padding: 0; margin-bottom: 6px; font-weight: 600; }
+  legend small { font-size: 15px; font-weight: 400; color: var(--tinta-2); }
+  .op { display: flex; gap: 12px; align-items: center; min-height: 40px; cursor: pointer; line-height: 1.35; }
+  .op input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--agua); }
+  .erro { padding: 12px 16px; border-radius: 9px; background: #ffe3d8; color: #86230c; font-weight: 600; }
+  form .btn { justify-self: start; }
+
+  /* ---- a placa: 1 --mm = 1 milímetro no papel ---- */
+  .quadro { container-type: inline-size; position: sticky; top: 100px; }
+  .folha {
+    --mm: calc(100cqw / 210);
+    width: calc(210 * var(--mm)); height: calc(297 * var(--mm)); overflow: hidden; display: flex; flex-direction: column;
+    border-radius: calc(5 * var(--mm)); border: calc(2.2 * var(--mm)) solid var(--caneta); background: #fff; box-shadow: 10px 12px 0 #0a3a4726;
+    font-size: calc(7.2 * var(--mm)); line-height: 1.2; color: #10262d;
+  }
+  .folha header { padding: calc(9 * var(--mm)) calc(12 * var(--mm)) calc(10 * var(--mm)); background: var(--caneta); color: #fff; }
+  .folha header b { display: block; font-size: calc(19 * var(--mm)); line-height: 1; letter-spacing: -0.015em; }
+  .folha header span { display: block; font-size: calc(7 * var(--mm)); }
+  .folha header span:not(:empty) { margin-top: calc(3.5 * var(--mm)); }
+  .folha ul { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; padding: calc(4 * var(--mm)) calc(12 * var(--mm)); }
+  .folha li { display: flex; align-items: center; gap: calc(7 * var(--mm)); font-weight: 600; font-size: calc(8 * var(--mm)); line-height: 1.16; }
+  .folha li[hidden] { display: none; }
+  .folha li :global(svg) { width: calc(21 * var(--mm)); height: calc(21 * var(--mm)); }
+  .folha[data-regras='3'] li :global(svg) { width: calc(30 * var(--mm)); height: calc(30 * var(--mm)); }
+  .folha[data-regras='3'] li { font-size: calc(10 * var(--mm)); }
+  .lotacao { display: flex; align-items: center; gap: calc(8 * var(--mm)); margin: 0 calc(12 * var(--mm)); padding: calc(5 * var(--mm)) calc(8 * var(--mm)); border-radius: calc(4 * var(--mm)); background: var(--caneta); color: #fff; }
+  .lotacao strong { font-size: calc(40 * var(--mm)); line-height: 0.85; letter-spacing: -0.03em; font-variant-numeric: lining-nums; }
+  .lotacao b { display: block; font-size: calc(9.5 * var(--mm)); line-height: 1.1; }
+  .lotacao span { display: block; margin-top: calc(2 * var(--mm)); font-size: calc(6 * var(--mm)); }
+  .agua { display: flex; justify-content: space-between; gap: calc(8 * var(--mm)); margin-top: calc(6 * var(--mm)); padding: calc(5.5 * var(--mm)) calc(12 * var(--mm)) calc(3 * var(--mm)); background: linear-gradient(#0b7f98 0 0) top / 100% calc(1.2 * var(--mm)) no-repeat, #c5edf0; }
+  .agua b { display: block; font-size: calc(8.5 * var(--mm)); }
+  .agua p { font-size: calc(5.6 * var(--mm)); }
+  .folha footer { display: flex; justify-content: space-between; gap: 2em; padding: calc(2.5 * var(--mm)) calc(12 * var(--mm)) calc(4 * var(--mm)); background: #c5edf0; font-size: calc(3.4 * var(--mm)); }
+
+  .conta { background: #f4f1ea; }
+  .rola { overflow-x: auto; margin-top: 28px; }
+  table { border-collapse: collapse; background: #fff; border: 2px solid var(--petroleo); min-width: min(100%, 640px); }
+  th, td { padding: 12px 20px; text-align: left; border: 1px solid #0a3a4733; line-height: 1.35; }
+  thead th { background: var(--petroleo); color: #fff; font-weight: 600; font-size: 16px; }
+  tbody th { font-weight: 550; }
+  td { font-size: 20px; font-weight: 650; }
+  .conta .dica { margin-top: 18px; }
+
+  @media (max-width: 960px) { .grade { grid-template-columns: minmax(0, 1fr); } .quadro { position: static; max-width: 600px; } }
+  @media (max-width: 480px) { form .btn { width: 100%; } th, td { padding: 10px 12px; } }
+
+  @page { size: A4 portrait; margin: 0; }
+  @media print {
+    .lado, .conta { display: none !important; }
+    .faixa, .dentro { padding: 0; margin: 0; max-width: none; }
+    .grade { display: block; }
+    .quadro { container-type: normal; position: static; max-width: none; }
+    .folha { --mm: min(100vw / 210, 100vh / 297); box-shadow: none; border-radius: 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+</style>

@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import { linkWhats } from '../dados';
+import { url } from '../lib/url';
+---
+<Base titulo="Página não encontrada" descricao="O endereço que você abriu não existe neste site.">
+  <section class="faixa">
+    <div class="dentro">
+      <svg viewBox="0 0 340 230" width="340" height="230" aria-hidden="true">
+        <defs><pattern id="nz" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#0b7f98" stroke-width="1" opacity="0.35" /></pattern></defs>
+        <path d="M8 20H332V198Q332 220 310 220H227L137 140L28 133Q8 132 8 114Z" fill="#cfc8b8" />
+        <path d="M22 34V112Q22 119 29 119L142 126L232 206H308Q318 206 318 196V34Z" fill="#f3fbfc" />
+        <path d="M22 34V112Q22 119 29 119L142 126L232 206H308Q318 206 318 196V34Z" fill="url(#nz)" />
+        <path d="M207 184L232 206H308Q318 206 318 196V184Z" fill="#35b8ca" />
+        <rect x="0" y="14" width="26" height="12" rx="3" fill="#a9a290" /><rect x="314" y="14" width="26" height="12" rx="3" fill="#a9a290" />
+      </svg>
+      <h1>Essa página não existe</h1>
+      <p class="intro">O endereço pode ter mudado. Comece pelo início ou vá direto ao que procura.</p>
+      <p class="elos">
+        <a class="btn" href={url()}>Ir para o início</a>
+        <a class="elo" href={url('norma/')}>Checklist da norma</a>
+        <a class="elo" href={url('ficha/')}>Ficha mensal</a>
+        <a class="elo" href={url('placa/')}>Placa de regras</a>
+        <a class="elo" href={linkWhats('Olá! Vim pelo site e não achei o que procurava.')}>WhatsApp</a>
+      </p>
+    </div>
+  </section>
+</Base>
+<style>
+  h1 { margin-top: 28px; font-size: clamp(34px, 4.4vw, 58px); }
+  .elos { margin-top: 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; }
+</style>

@@ -1,0 +1,98 @@
+---
+import { url } from '../lib/url';
+import Pictograma from './Pictograma.astro';
+
+const regras = [
+  { pic: 'responsavel', titulo: 'Ter responsável técnico', texto: 'Profissional habilitado pelo conselho de classe, que responde pela piscina.', art: 'art. 14' },
+  { pic: 'reagentes', titulo: 'Manter a água na faixa', texto: 'pH de 7,2 a 7,8 e cloro livre de 0,8 a 3,0\u00a0mg/L.', art: 'art. 16' },
+  { pic: 'ficha', titulo: 'Medir e anotar todo dia', texto: 'As fichas ficam guardadas por um ano.', art: 'arts. 9º e 13' },
+  { pic: 'lamina', titulo: 'Analisar a água em laboratório todo mês', texto: 'O resultado fica exposto para os banhistas.', art: 'art. 16' },
+  { pic: 'assinar', titulo: 'Conferir e assinar os registros', texto: 'O responsável técnico assina e data, no mínimo uma vez por mês.', art: 'art. 15' },
+  { pic: 'treinar', titulo: 'Capacitar quem opera', texto: 'Com procedimentos por escrito e registro do treinamento.', art: 'art. 8º' },
+] as const;
+
+// Parede de pastilhas: tons sorteados uma vez só, sempre iguais.
+const tons = ['#0b7f98', '#0d879f', '#0a7890', '#118fa8', '#0b7f98', '#1a9bb2', '#09738b'];
+const pastilhas = Array.from({ length: 12 * 8 }, (_, i) => ({ x: (i % 12) * 36, y: Math.floor(i / 12) * 36, c: tons[(i * 31 + Math.floor(i / 12) * 17 + ((i * i) % 11)) % 7] }));
+---
+
+<section id="norma" aria-labelledby="norma-t">
+  <svg class="parede" aria-hidden="true">
+    <defs>
+      <pattern id="pastilha" width="432" height="288" patternUnits="userSpaceOnUse">
+        <rect width="432" height="288" fill="#8fd0db" />
+        {pastilhas.map((p) => <rect x={p.x + 1} y={p.y + 1} width="34" height="34" rx="2.500" fill={p.c} />)}
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#pastilha)" />
+  </svg>
+
+  <div class="placa">
+    {[0, 1, 2, 3].map(() => <i class="parafuso" aria-hidden="true"></i>)}
+    <h2 id="norma-t">O que a norma de SC exige da piscina coletiva</h2>
+    <ul>
+      {regras.map((r) => (
+        <li>
+          <Pictograma nome={r.pic} />
+          <div>
+            <h3>{r.titulo}</h3>
+            <p>{r.texto}</p>
+            <p class="art">{r.art}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <div class="pe">
+      <p>
+        Resolução Normativa DIVS/SES/SUV nº 4, de 25 de agosto de 2022. Vale para condomínios, hotéis, clubes,
+        academias, escolas e similares. Piscina particular fica fora.
+      </p>
+      <a class="btn" href={url('norma/')}>Conferir a minha piscina</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  section { position: relative; padding: clamp(48px, 7vw, 104px) max(14px, 4vw); background: #0b7f98; }
+  .parede { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .placa {
+    position: relative; max-width: 1120px; margin-inline: auto; padding: 16px; background: #fff; border-radius: 26px;
+    box-shadow: 14px 18px 0 rgb(4 34 44 / 0.35);
+  }
+  .parafuso {
+    position: absolute; z-index: 1; width: 18px; height: 18px; border-radius: 50%;
+    background: linear-gradient(40deg, #0000 44%, #5c6b70 44% 56%, #0000 56%), linear-gradient(140deg, #fff, #a9b6ba); box-shadow: 0 0 0 1.500px #5c6b70;
+  }
+  .parafuso:nth-of-type(1) { left: 27px; top: 27px; }
+  .parafuso:nth-of-type(2) { right: 27px; top: 27px; rotate: 60deg; }
+  .parafuso:nth-of-type(3) { left: 27px; bottom: 27px; rotate: 110deg; }
+  .parafuso:nth-of-type(4) { right: 27px; bottom: 27px; rotate: 20deg; }
+  h2 { padding: clamp(26px, 3.4vw, 40px) clamp(34px, 5vw, 64px); border-radius: 14px 14px 0 0; background: var(--caneta); color: #fff; }
+  ul {
+    display: grid; grid-template-columns: 1fr 1fr; gap: clamp(26px, 3.4vw, 42px) clamp(28px, 4vw, 60px);
+    padding: clamp(30px, 4vw, 52px) clamp(22px, 5vw, 64px); border: solid var(--caneta); border-width: 0 5px;
+  }
+  li { display: flex; gap: 20px; align-items: flex-start; }
+  li h3 { padding-top: 3px; }
+  li p { margin-top: 6px; line-height: 1.45; color: var(--tinta-2); }
+  li .art { margin-top: 3px; font-size: 16px; font-weight: 600; color: var(--caneta); }
+  .pe {
+    display: flex; gap: 20px 40px; align-items: center; justify-content: space-between; padding: 26px clamp(22px, 5vw, 64px) 34px;
+    border: 5px solid var(--caneta); border-top: 0; border-radius: 0 0 14px 14px;
+  }
+  .pe p { max-width: 38em; font-size: 16px; line-height: 1.5; color: var(--tinta-2); }
+  .pe .btn { flex: none; background: var(--caneta); }
+  .pe .btn:hover { background: #16337f; }
+
+  @media (max-width: 760px) {
+    .placa { padding: 9px; border-radius: 20px; box-shadow: 8px 10px 0 rgb(4 34 44 / 0.35); }
+    .parafuso { width: 14px; height: 14px; }
+    .parafuso:nth-of-type(odd) { left: 17px; } .parafuso:nth-of-type(even) { right: 17px; }
+    .parafuso:nth-of-type(-n + 2) { top: 17px; } .parafuso:nth-of-type(n + 3) { bottom: 17px; }
+    h2 { padding: 34px 24px 24px; }
+    ul { grid-template-columns: 1fr; padding: 26px 18px; gap: 26px; }
+    li { gap: 15px; }
+    li :global(.pic) { width: 58px; height: 58px; }
+    .pe { flex-direction: column; align-items: stretch; padding: 8px 18px 36px; }
+  }
+</style>

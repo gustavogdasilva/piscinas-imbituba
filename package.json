@@ -1,0 +1,19 @@
+{
+  "name": "piscinas-imbituba",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Site de responsabilidade técnica e tratamento de água de piscinas em Imbituba e região",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "engines": { "node": ">=22.23.4" },
+  "dependencies": {
+    "@astrojs/sitemap": "3.7.7",
+    "@fontsource-variable/asap": "5.3.1",
+    "@fontsource/nanum-pen-script": "5.3.1",
+    "astro": "7.4.14"
+  }
+}

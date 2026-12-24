@@ -1,0 +1,27 @@
+---
+// Botão que acompanha a página no celular. Some quando já há um botão de contato na tela.
+import { linkWhats, MENSAGEM_PADRAO } from '../dados';
+import IconeZap from './IconeZap.astro';
+---
+<a class="btn fixo" href={linkWhats(MENSAGEM_PADRAO)} hidden><IconeZap /> Pedir proposta</a>
+<script>
+  const botao = document.querySelector<HTMLAnchorElement>('.fixo')!;
+  const visiveis = new Set<Element>();
+  const alvos = [...document.querySelectorAll('.heroi .acoes, #contato, footer, [data-sem-botao]')];
+  const ver = new IntersectionObserver((lista) => {
+    for (const e of lista) e.isIntersecting ? visiveis.add(e.target) : visiveis.delete(e.target);
+    botao.hidden = visiveis.size > 0 || scrollY < 300;
+  });
+  alvos.forEach((a) => ver.observe(a));
+  if (!alvos.length) botao.hidden = false;
+</script>
+<style>
+  .fixo { display: none; }
+  @media (max-width: 1080px) {
+    .fixo:not([hidden]) {
+      display: inline-flex; position: fixed; z-index: 15; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom));
+      box-shadow: 0 0 0 3px #fff, 5px 7px 0 2px rgb(4 34 44 / 0.3);
+    }
+  }
+  @media print { .fixo { display: none !important; } }
+</style>

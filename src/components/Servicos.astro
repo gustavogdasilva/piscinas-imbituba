@@ -1,0 +1,90 @@
+---
+import CortePiscina from './cortes/CortePiscina.astro';
+import CorteLago from './cortes/CorteLago.astro';
+import CorteEte from './cortes/CorteEte.astro';
+
+const servicos = [
+  {
+    Corte: CortePiscina,
+    titulo: 'Piscinas de uso coletivo',
+    texto: 'Condomínios, hotéis, pousadas, clubes, academias e escolas.',
+    itens: [
+      'Responsabilidade técnica perante o CRQ e a Vigilância Sanitária',
+      'Visita técnica toda semana, com conferência dos registros',
+      'Treinamento e suporte para quem opera a piscina',
+      'Coleta da água para a análise microbiológica do mês',
+      'Comparação de custo e resultado entre produtos e técnicas',
+    ],
+  },
+  {
+    Corte: CorteLago,
+    titulo: 'Lagos ornamentais',
+    texto: 'O lago não segue a norma de piscinas. Aqui o trabalho é de equilíbrio, aparência e bom funcionamento.',
+    itens: [
+      'Acompanhamento dos parâmetros de equilíbrio da água',
+      'Orientação para quem cuida do lago',
+      'Visita junto com a da piscina, quando o local tem os dois',
+    ],
+  },
+  {
+    Corte: CorteEte,
+    titulo: 'Estações de tratamento de efluentes',
+    texto: 'Gestão da ETE do condomínio, inclusive de lodo ativado, conforme a licença ambiental.',
+    itens: [
+      'Gestão operacional, com visita toda semana',
+      'Relatório técnico todo mês',
+      'Acompanhamento da coleta e parecer sobre os resultados do laboratório',
+      'Ajuste dos parâmetros do processo',
+      'Aviso antecipado de manutenção e atendimento a emergências',
+    ],
+  },
+];
+---
+
+<section id="servicos" aria-labelledby="servicos-t">
+  <div class="faixa abre">
+    <div class="dentro">
+      <h2 id="servicos-t">Cuidamos de piscinas, lagos e estações de tratamento</h2>
+    </div>
+  </div>
+  <div class="corte">
+    <div class="tres">
+      {servicos.map(({ Corte, titulo, texto, itens }) => (
+        <article>
+          <Corte />
+          <div class="chao">
+            <h3>{titulo}</h3>
+            <p>{texto}</p>
+            <ul>{itens.map((i) => <li>{i}</li>)}</ul>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .abre { padding-bottom: 12px; }
+  .abre h2 { max-width: 14em; }
+  .corte { container-type: inline-size; }
+  .tres {
+    --l: calc(min(var(--coluna), 100cqw - 2 * var(--margem)) / 3);
+    --chao: calc(var(--l) * 120 / 420);
+    display: grid; grid-template-columns: repeat(3, var(--l)); justify-content: center;
+    background: linear-gradient(#fff 0 var(--chao), var(--petroleo) var(--chao));
+    color: #fff; padding-bottom: clamp(52px, 6vw, 88px);
+  }
+  .chao { padding: 10px 44px 0 0; }
+  .chao p { margin-top: 10px; color: #c3dde2; }
+  .chao ul { margin-top: 18px; display: grid; gap: 10px; }
+  .chao li { position: relative; padding-left: 24px; line-height: 1.42; }
+  .chao li::before { content: ''; position: absolute; left: 0; top: 0.42em; width: 11px; height: 11px; border-radius: 3px; background: #35c0d2; }
+
+  @media (max-width: 900px) {
+    .tres { display: block; background: none; padding: 0; }
+    article { --l: 100cqw; --chao: calc(min(var(--l), 560px) * 120 / 420); background: linear-gradient(#fff 0 var(--chao), var(--petroleo) var(--chao)); padding-bottom: 44px; }
+    article + article { padding-top: 0; }
+    article :global(svg) { width: min(100%, 560px); margin-inline: auto; }
+    .chao { padding: 4px var(--margem) 0; max-width: 640px; margin-inline: auto; }
+  }
+</style>

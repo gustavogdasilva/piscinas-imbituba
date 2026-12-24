@@ -1,0 +1,57 @@
+---
+import { linkWhats, MENSAGEM_PADRAO } from '../dados';
+import { url } from '../lib/url';
+import IconeZap from './IconeZap.astro';
+import Marca from './Marca.astro';
+
+const itens = [
+  ['Como trabalhamos', url('#rotina')],
+  ['Serviços', url('#servicos')],
+  ['Quem somos', url('#equipe')],
+  ['Norma de SC', url('norma/')],
+  ['Contato', url('#contato')],
+] as const;
+---
+<header>
+  <div class="dentro">
+    <Marca />
+    <details>
+      <summary>Menu</summary>
+      <nav aria-label="Menu">{itens.map(([t, h]) => <a href={h}>{t}</a>)}</nav>
+    </details>
+    <nav class="largo" aria-label="Principal">{itens.map(([t, h]) => <a href={h}>{t}</a>)}</nav>
+    <a class="btn" href={linkWhats(MENSAGEM_PADRAO)}><IconeZap tamanho={20} /> WhatsApp</a>
+  </div>
+</header>
+<script>
+  // Fecha o menu do celular depois de escolher um item ou apertar Esc.
+  const menu = document.querySelector<HTMLDetailsElement>('header details')!;
+  menu.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) menu.open = false; });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') menu.open = false; });
+  document.addEventListener('pointerdown', (e) => { if (!menu.contains(e.target as Node)) menu.open = false; });
+</script>
+<style>
+  header { position: sticky; top: 0; z-index: 20; background: #fff; border-bottom: 1px solid var(--linha); padding: 12px var(--margem); }
+  .dentro { display: flex; align-items: center; gap: 28px; }
+  .largo { margin-left: auto; display: flex; gap: 4px 26px; }
+  .largo a { padding: 10px 0; font-weight: 550; text-decoration: none; white-space: nowrap; }
+  .largo a:hover { text-decoration: underline; text-decoration-color: var(--fenol); text-decoration-thickness: 3px; text-underline-offset: 8px; }
+  .btn { min-height: 46px; padding: 8px 18px; font-size: 16.5px; }
+  details { display: none; }
+  @media (max-width: 1080px) {
+    .largo, .btn { display: none; }
+    details { display: block; margin-left: auto; position: relative; }
+    summary {
+      list-style: none; cursor: pointer; min-height: 44px; padding: 8px 18px; display: flex; align-items: center;
+      border: 2px solid var(--petroleo); border-radius: 9px; font-weight: 650;
+    }
+    summary::-webkit-details-marker { display: none; }
+    details[open] summary { background: var(--petroleo); color: #fff; }
+    details nav {
+      position: absolute; right: 0; top: calc(100% + 10px); width: min(280px, 84vw); padding: 8px;
+      background: #fff; border: 2px solid var(--petroleo); border-radius: 12px; box-shadow: 8px 10px 0 rgb(4 34 44 / 0.2);
+    }
+    details nav a { display: block; padding: 13px 14px; border-radius: 8px; font-size: 18px; font-weight: 600; text-decoration: none; }
+    details nav a:hover { background: var(--agua-clara); }
+  }
+</style>

@@ -1,0 +1,411 @@
+---
+import Base from '../../layouts/Base.astro';
+import IconeZap from '../../components/IconeZap.astro';
+import { dados, linkWhats, regiao } from '../../dados';
+import { CHECKLIST, mensagemDoChecklist } from '../../lib/checklist';
+import { url } from '../../lib/url';
+
+const CONFERIDO = '24 de dezembro de 2026';
+const LEI = 'https://www.legisweb.com.br/legislacao/?id=435771';
+const basicos = CHECKLIST.filter((g) => !g.so).flatMap((g) => g.itens);
+
+const faixas = [
+  ['pH', '7,2 a 7,8', 'todo dia', 'art. 16, I'],
+  ['Cloro livre', '0,8 a 3,0 mg/L', 'todo dia', 'art. 16, I'],
+  ['Temperatura da água e do ambiente', 'anotar na ficha', 'todo dia', 'art. 13'],
+  ['Transparência', 'ver o fundo na parte mais funda', 'todo dia', 'art. 16, I'],
+  ['Coliformes totais e E. coli', 'ausentes', 'todo mês', 'art. 16, II'],
+  ['Staphylococcus aureus', 'ausente', 'todo mês', 'art. 16, II'],
+  ['Cloro no lava-pés, se houver', '3,0 a 5,0 mg/L', '', 'art. 5º, IX'],
+];
+const temperaturas = [
+  ['Competição', 25, 28], ['Recreação', 27, 29], ['Natação para crianças', 29, 32], ['Bebês e hidroterapia', 30, 34], ['Spa', 36, 38],
+] as const;
+const T = { min: 24, max: 39 };
+const pct = (v: number) => (((v - T.min) / (T.max - T.min)) * 100).toFixed(2);
+
+const esquema = {
+  '@context': 'https://schema.org', '@type': 'Article', inLanguage: 'pt-BR',
+  headline: 'O que a norma de SC exige da sua piscina', dateModified: '2026-12-24',
+  about: 'Resolução Normativa DIVS/SES/SUV nº 4, de 25/08/2022 (piscinas em Santa Catarina)',
+  publisher: { '@type': 'Organization', name: dados.nome },
+};
+---
+<Base
+  titulo={`Norma de piscinas em SC: checklist para condomínio, hotel e clube | ${dados.nome}`}
+  descricao="Confira item por item o que a norma de Santa Catarina (Resolução DIVS nº 4/2022) exige de piscinas coletivas: responsável técnico, pH, cloro, análises e ficha."
+  esquema={esquema}
+>
+  <section class="faixa abre">
+    <div class="dentro">
+      <div>
+        <h1>O que a norma de SC exige da sua piscina</h1>
+        <p class="intro">
+          Um guia para síndicos e gestores de hotel, clube, academia e escola. Marque o que já está em dia e veja o que
+          falta, sem cadastro.
+        </p>
+        <p class="fonte">
+          Base: Resolução Normativa DIVS/SES/SUV nº 4, de 25 de agosto de 2022. Conferida em {CONFERIDO}.
+          <a href={LEI}>Ler o texto completo</a>
+        </p>
+      </div>
+      <dl class="vale">
+        <div>
+          <dt>Precisa cumprir</dt>
+          <dd>Condomínios, hotéis, pousadas e motéis, clubes, associações, academias, escolas e piscinas públicas, esportivas ou terapêuticas.</dd>
+        </div>
+        <div>
+          <dt>Fica dispensada</dt>
+          <dd>Piscina particular, usada só pelo dono e por convidados. A Vigilância ainda pode inspecionar, se for necessário.</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="checklist" aria-labelledby="checklist-t" data-numero={dados.whatsapp}>
+    <div class="folha">
+      <h2 id="checklist-t">Confira a sua piscina</h2>
+      <fieldset class="tipo so-js">
+        <legend>Que lugar é?</legend>
+        <label><input type="radio" name="tipo" value="geral" checked /><span>Condomínio, hotel, escola ou outro</span></label>
+        <label><input type="radio" name="tipo" value="clube" /><span>Academia ou clube</span></label>
+      </fieldset>
+      {CHECKLIST.map((g) => (
+        <fieldset class="grupo" data-grupo={g.id} data-so={g.so} hidden={Boolean(g.so)}>
+          <legend>{g.titulo} <small class="so-js" data-conta>0 de {g.itens.length}</small></legend>
+          {g.itens.map((i) => (
+            <label class="item">
+              <input type="checkbox" value={i.id} />
+              <span>{i.texto}</span>
+              <small>{i.art}</small>
+            </label>
+          ))}
+        </fieldset>
+      ))}
+      <div class="outros celular so-js">
+        <button type="button" data-imprimir>Imprimir</button>
+        <button type="button" data-limpar>Limpar</button>
+      </div>
+    </div>
+
+    <div class="painel so-js" role="group" aria-label="Resumo do checklist">
+      <div class="tanque">
+        <svg viewBox="0 0 340 230" aria-hidden="true">
+          <defs>
+            <linearGradient id="tq" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#6fd8e2" /><stop offset="0.6" stop-color="#1fa5bd" /><stop offset="1" stop-color="#0b7391" /></linearGradient>
+            <pattern id="tz" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#0b7f98" stroke-width="1" opacity="0.3" /></pattern>
+            <clipPath id="tc"><path d="M22 34V112Q22 119 29 119L142 126L232 206H308Q318 206 318 196V34Z" /></clipPath>
+          </defs>
+          <path d="M8 20H332V198Q332 220 310 220H227L137 140L28 133Q8 132 8 114Z" fill="#cfc8b8" />
+          <g clip-path="url(#tc)">
+            <rect x="8" y="20" width="330" height="200" fill="#f3fbfc" /><rect x="8" y="20" width="330" height="200" fill="url(#tz)" />
+            <g data-agua><path d="M-60 44q15-9 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0V420H-60Z" fill="url(#tq)" opacity="0.94" /></g>
+          </g>
+          <rect x="0" y="14" width="26" height="12" rx="3" fill="#a9a290" /><rect x="314" y="14" width="26" height="12" rx="3" fill="#a9a290" />
+        </svg>
+        <p class="numero" role="status"><b data-feitos>0</b> de <span data-total>{basicos.length}</span></p>
+      </div>
+      <p class="recado" data-recado>Marque o que já está em dia. A piscina enche junto.</p>
+      <a class="btn" data-enviar href={linkWhats(mensagemDoChecklist(basicos, basicos.length))}><IconeZap /> <span data-rotulo>Mandar o que falta</span></a>
+      <div class="outros">
+        <button type="button" data-imprimir>Imprimir</button>
+        <button type="button" data-limpar>Limpar</button>
+      </div>
+      <p class="mini">As marcações ficam só neste aparelho.</p>
+    </div>
+  </section>
+
+  <section class="faixa" id="faixas" aria-labelledby="faixas-t">
+    <div class="dentro">
+      <h2 id="faixas-t">As faixas da água</h2>
+      <div class="duas">
+        <div class="rola" tabindex="0" role="region" aria-label="Tabela de parâmetros da água">
+          <table>
+            <thead><tr><th scope="col">O que conferir</th><th scope="col">Como tem que estar</th><th scope="col">Quando</th><th scope="col">Artigo</th></tr></thead>
+            <tbody>{faixas.map(([a, b, c, d]) => <tr><th scope="row">{a}</th><td><b>{b}</b></td><td>{c}</td><td>{d}</td></tr>)}</tbody>
+          </table>
+        </div>
+        <figure class="temps">
+          <figcaption>Temperatura recomendada para cada uso</figcaption>
+          <ul>
+            {temperaturas.map(([nome, a, b]) => (
+              <li><span>{nome}</span><div><i style={`left:${pct(a)}%;width:${(+pct(b) - +pct(a)).toFixed(2)}%`}></i><b style={`left:${pct(b)}%`}>{a} a {b} °C</b></div></li>
+            ))}
+          </ul>
+          <p>Art. 9º, § 5º. Acima de 38 °C, a norma recomenda acompanhamento médico.</p>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="faixa clara" id="quimico" aria-labelledby="quimico-t">
+    <div class="dentro">
+      <h2 id="quimico-t">O responsável técnico precisa ser químico?</h2>
+      <div class="tres">
+        <div>
+          <h3>Para a Vigilância Sanitária de SC</h3>
+          <p>A piscina coletiva precisa de um responsável técnico habilitado pelo seu conselho de classe. A norma não diz qual profissão. Isso vale também para condomínio (arts. 3º, 4º e 14).</p>
+        </div>
+        <div>
+          <h3>Para o Conselho Federal de Química</h3>
+          <p>Clubes, hotéis, academias, parques aquáticos e escolas precisam de profissional da Química. Nos condomínios residenciais, a fiscalização do conselho é preventiva e orientativa (<a href="https://crqsp.org.br/wp-content/uploads/2026/02/RESOLUCAO-CFQ-No-345_2026.pdf">Resolução 345/2026</a>).</p>
+        </div>
+        <div>
+          <h3>Para a OAB de São Paulo</h3>
+          <p>A comissão de direito condominial considera ilegal exigir químico em condomínio e cita duas decisões do STJ, ambas de Santa Catarina (<a href="https://www.oabsp.org.br/jornaldaadvocacia/25-12-16-1724-comissao-de-advocacia-condominial-da-oab-sp-divulga-nota-tecnica-sobre-analise-juridica-da-resolucao-cfq-n">nota técnica de 2025</a>).</p>
+        </div>
+      </div>
+      <p class="resumo">Resumindo: em Santa Catarina, piscina de condomínio precisa de responsável técnico. O químico é um dos profissionais habilitados para isso. Aqui, quem assume é uma engenheira química ou um químico industrial, os dois com registro no CRQ.</p>
+    </div>
+  </section>
+
+  <section class="faixa" aria-labelledby="contratar-t">
+    <div class="dentro lado">
+      <div>
+        <h2 id="contratar-t">O que pedir antes de contratar</h2>
+        <p class="intro">Vale para nós e para qualquer outra empresa. A lista segue o <a href="https://cfq.org.br/wp-content/uploads/2026/07/MANUAL-DO-SINDICO-CONTRATACAO-SEGURA-DE-SERVICOS-NA-AREA-DA-QUIMICA-2.pdf">Manual do Síndico</a> do Conselho Federal de Química.</p>
+        <ul class="pedir">
+          <li>Nome e número de registro do responsável técnico no conselho</li>
+          <li>Certidão de registro da empresa no CRQ, dentro da validade</li>
+          <li>ART do serviço, com o nome e o endereço do seu local. Pode ficar exposta perto da piscina</li>
+          <li>Proposta por escrito, dizendo quem faz o quê</li>
+        </ul>
+      </div>
+      <div class="caixa">
+        <h2>E se a piscina não cumprir?</h2>
+        <p>Com a água fora das faixas, a piscina só pode ser liberada depois de corrigida (art. 16, parágrafo único).</p>
+        <p>Descumprir a resolução é infração sanitária, com as penalidades da Lei Estadual 6.320, de 1983, além das responsabilidades civil e penal que couberem (art. 30).</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="faixa ferramentas" aria-labelledby="imprimir-t">
+    <div class="dentro">
+      <h2 id="imprimir-t">Prontos para imprimir</h2>
+      <div class="duas-cartas">
+        <a href={url('ficha/')}>
+          <svg viewBox="0 0 96 120" width="96" height="120" aria-hidden="true"><rect x="1.500" y="1.500" width="93" height="117" rx="3" fill="#fff" stroke="#0a3a47" stroke-width="3" /><path d="M12 14H60M12 22H44" stroke="#0a3a47" stroke-width="4" /><path d="M12 34H84V96H12ZM12 44H84M12 54H84M12 64H84M12 75H84M12 85H84M28 34V96M46 34V96M65 34V96" fill="none" stroke="#6fa3af" stroke-width="2" /><path d="M44 108H84" stroke="#0a3a47" stroke-width="2.500" /><path d="M48 106C52 98 56 98 55 103S60 106 66 100S72 104 78 101" fill="none" stroke="#1f43a6" stroke-width="2.500" stroke-linecap="round" /></svg>
+          <span><b>Ficha mensal de controle</b>Com os campos do modelo oficial e os dias do mês já preenchidos.</span>
+        </a>
+        <a href={url('placa/')}>
+          <svg viewBox="0 0 96 120" width="96" height="120" aria-hidden="true"><rect x="1.500" y="1.500" width="93" height="117" rx="6" fill="#fff" stroke="#1f43a6" stroke-width="3" /><path d="M3 7a4 4 0 0 1 4-4H89a4 4 0 0 1 4 4V27H3Z" fill="#1f43a6" /><path d="M14 15H72" stroke="#fff" stroke-width="5" /><circle cx="22" cy="46" r="10" fill="#1f43a6" /><circle cx="22" cy="72" r="8.500" fill="none" stroke="#c22a16" stroke-width="3.500" /><path d="M16 66L28 78" stroke="#c22a16" stroke-width="3.500" /><path d="M40 42H82M40 50H70M40 68H82M40 76H64" stroke="#0a3a47" stroke-width="3.500" /><rect x="12" y="92" width="72" height="18" rx="3" fill="#c5edf0" /><path d="M20 101H60" stroke="#0a3a47" stroke-width="5" /></svg>
+          <span><b>Placa de regras com a lotação</b>Informe o tamanho da piscina e a placa calcula quantos banhistas cabem.</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="faixa final" data-sem-botao aria-labelledby="final-t">
+    <div class="dentro">
+      <h2 id="final-t">Quer que a gente confira com você?</h2>
+      <p>Olhamos a água, os registros e a casa de máquinas no local. Atendemos {regiao}.</p>
+      <a class="btn" href={linkWhats('Olá! Li o guia da norma no site e quero combinar uma visita à minha piscina.')}><IconeZap /> Combinar uma visita</a>
+    </div>
+  </section>
+
+  <section class="faixa fontes" aria-labelledby="fontes-t">
+    <div class="dentro">
+      <h2 id="fontes-t">Fontes</h2>
+      <ul>
+        <li><a href={LEI}>Resolução Normativa DIVS/SES/SUV nº 4/2022</a>, texto integral (LegisWeb)</li>
+        <li><a href="https://vigilanciasanitaria.saude.sc.gov.br/index.php/legislacao-lista-categoria/14-legislacao-por-assunto/26-servicos-de-interesse-da-saude/318-ensino-e-lazer/330-piscinas.html">Legislação sobre piscinas</a>, Vigilância Sanitária de Santa Catarina</li>
+        <li><a href="https://www.normasbrasil.com.br/norma/resolucao-332-2025_480865.html">Resolução CFQ nº 332/2025</a> e <a href="https://crqsp.org.br/wp-content/uploads/2026/02/RESOLUCAO-CFQ-No-345_2026.pdf">Resolução CFQ nº 345/2026</a>, Conselho Federal de Química</li>
+        <li><a href="https://cfq.org.br/wp-content/uploads/2026/07/MANUAL-DO-SINDICO-CONTRATACAO-SEGURA-DE-SERVICOS-NA-AREA-DA-QUIMICA-2.pdf">Manual do Síndico: contratação segura de serviços na área da Química</a>, CFQ, julho de 2026</li>
+      </ul>
+      <p>Este guia resume a norma e não substitui o texto oficial nem a orientação da Vigilância Sanitária do seu município.</p>
+    </div>
+  </section>
+</Base>
+
+<noscript><style>.so-js { display: none !important; } [data-so] { display: block !important; }</style></noscript>
+
+<script>
+  import { CHECKLIST, mensagemDoChecklist, type Item } from '../../lib/checklist';
+  const CHAVE = 'checklist-norma-sc-4-2022';
+  const raiz = document.querySelector<HTMLElement>('#checklist')!;
+  const $ = <T extends Element>(s: string) => raiz.querySelector<T>(s)!;
+  const caixas = [...raiz.querySelectorAll<HTMLInputElement>('.item input')];
+  const tipos = [...raiz.querySelectorAll<HTMLInputElement>('[name=tipo]')];
+  const itens = new Map<string, Item>(CHECKLIST.flatMap((g) => g.itens.map((i) => [i.id, i] as const)));
+  const agua = $<SVGGElement>('[data-agua]');
+
+  const ler = () => { try { return JSON.parse(localStorage.getItem(CHAVE) ?? '{}'); } catch { return {}; } };
+  const gravar = (d: object) => { try { localStorage.setItem(CHAVE, JSON.stringify(d)); } catch { /* sem armazenamento */ } };
+
+  const atualizar = () => {
+    const tipo = tipos.find((t) => t.checked)!.value;
+    let total = 0, feitos = 0;
+    const faltam: Item[] = [];
+    for (const g of raiz.querySelectorAll<HTMLElement>('.grupo')) {
+      g.hidden = Boolean(g.dataset.so) && g.dataset.so !== tipo;
+      const cs = [...g.querySelectorAll<HTMLInputElement>('.item input')];
+      const ok = cs.filter((c) => c.checked).length;
+      g.querySelector('[data-conta]')!.textContent = `${ok} de ${cs.length}`;
+      g.toggleAttribute('data-completo', ok === cs.length);
+      if (g.hidden) continue;
+      total += cs.length; feitos += ok;
+      cs.filter((c) => !c.checked).forEach((c) => faltam.push(itens.get(c.value)!));
+    }
+    $('[data-feitos]').textContent = String(feitos);
+    $('[data-total]').textContent = String(total);
+    agua.style.transform = `translateY(${(1 - feitos / total) * 172}px)`;
+    $('[data-recado]').textContent =
+      feitos === 0 ? 'Marque o que já está em dia. A piscina enche junto.'
+      : faltam.length === 0 ? 'Tudo marcado. Agora é manter assim todos os dias.'
+      : faltam.length === 1 ? 'Falta só 1 item.' : `Faltam ${faltam.length} itens.`;
+    $('[data-rotulo]').textContent = faltam.length ? 'Mandar o que falta' : 'Falar com a gente';
+    $<HTMLAnchorElement>('[data-enviar]').href = `https://wa.me/${raiz.dataset.numero}?text=${encodeURIComponent(mensagemDoChecklist(faltam, total))}`;
+    gravar({ tipo, ok: caixas.filter((c) => c.checked).map((c) => c.value) });
+  };
+
+  const salvo = ler();
+  if (Array.isArray(salvo.ok)) caixas.forEach((c) => { c.checked = salvo.ok.includes(c.value); });
+  tipos.forEach((t) => { t.checked = t.value === (salvo.tipo === 'clube' ? 'clube' : 'geral'); });
+  raiz.addEventListener('change', atualizar);
+  raiz.querySelectorAll('[data-limpar]').forEach((b) => b.addEventListener('click', () => { caixas.forEach((c) => { c.checked = false; }); atualizar(); }));
+  raiz.querySelectorAll('[data-imprimir]').forEach((b) => b.addEventListener('click', () => print()));
+  atualizar();
+</script>
+
+<style>
+  h1 { font-size: clamp(36px, 4.6vw, 62px); line-height: 1.04; letter-spacing: -0.02em; }
+  .abre { padding-block: clamp(36px, 5vw, 72px) clamp(40px, 5vw, 72px); }
+  .abre .dentro { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 36px clamp(36px, 6vw, 96px); align-items: end; }
+  .fonte { margin-top: 18px; max-width: 42em; font-size: 16px; color: var(--tinta-2); }
+  .fonte a { color: var(--tinta); font-weight: 600; }
+  .vale { display: grid; gap: 20px; }
+  .vale div { padding-top: 16px; border-top: 3px solid var(--petroleo); }
+  dt { font-weight: 700; font-size: 19px; }
+  dd { margin-top: 4px; color: var(--tinta-2); font-size: 16.500px; line-height: 1.5; }
+
+  /* ---- checklist ---- */
+  #checklist {
+    display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; gap: 40px clamp(36px, 5vw, 80px);
+    padding: clamp(48px, 6vw, 88px) max(var(--margem), calc((100% - var(--coluna)) / 2)); background: var(--agua-clara);
+  }
+  fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .tipo { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .tipo legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
+  .tipo label { position: relative; }
+  .tipo input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .tipo span { display: flex; align-items: center; min-height: 46px; padding: 8px 16px; border: 2px solid #0a3a4766; border-radius: 9px; background: #fff; font-weight: 600; font-size: 16.500px; line-height: 1.25; }
+  .tipo input:checked + span { background: var(--petroleo); border-color: var(--petroleo); color: #fff; }
+  .tipo input:focus-visible + span { outline: 3px solid var(--fenol); outline-offset: 3px; }
+  .grupo { margin-top: 26px; padding: 6px 24px 10px; background: #fff; border-radius: 14px; border: 2px solid #0a3a4726; }
+  .grupo legend { float: left; width: 100%; padding: 16px 0 10px; display: flex; justify-content: space-between; align-items: baseline; gap: 14px; font-size: 22px; font-weight: 700; line-height: 1.2; }
+  .grupo legend + * { clear: both; }
+  .grupo legend small { font-size: 16px; font-weight: 600; color: var(--tinta-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .grupo[data-completo] legend small { color: #0a6a4a; }
+  .grupo[data-completo] legend small::before { content: '✓ '; }
+  .item { display: grid; grid-template-columns: 28px 1fr auto; gap: 14px; align-items: start; padding: 13px 0; border-top: 1px solid var(--linha); cursor: pointer; line-height: 1.42; }
+  .item input {
+    appearance: none; width: 28px; height: 28px; margin: -1px 0 0; border: 2.500px solid var(--petroleo); border-radius: 7px; background: #fff; cursor: pointer; display: grid; place-items: center;
+  }
+  .item input::after { content: ''; width: 15px; height: 8px; border: solid #fff; border-width: 0 0 3.500px 3.500px; rotate: -45deg; translate: 0 -2px; opacity: 0; }
+  .item input:checked { background: var(--agua); border-color: var(--agua); }
+  .item input:checked::after { opacity: 1; }
+  .item:hover input { border-color: var(--agua); }
+  .item small { padding-top: 2px; font-size: 14.500px; color: var(--tinta-2); white-space: nowrap; }
+
+  .painel { position: sticky; top: 104px; display: grid; gap: 14px; }
+  .tanque { position: relative; }
+  .tanque svg { width: 100%; height: auto; }
+  [data-agua] { transform: translateY(172px); transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.3, 1); }
+  .numero { position: absolute; left: 26px; bottom: 6px; font-size: 19px; line-height: 1; font-weight: 600; }
+  .numero b { font-size: 46px; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .recado { font-weight: 600; font-size: 18px; line-height: 1.4; min-height: 2.8em; }
+  .outros { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .outros button { min-height: 44px; border: 2px solid var(--petroleo); border-radius: 9px; background: none; font-weight: 600; font-size: 16px; cursor: pointer; }
+  .outros button:hover { background: #fff; }
+  .celular { display: none; }
+  .mini { font-size: 15px; color: var(--tinta-2); }
+
+  /* ---- faixas ---- */
+  .duas { margin-top: 32px; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 44px clamp(36px, 5vw, 80px); align-items: start; }
+  .rola { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 16.500px; line-height: 1.35; }
+  thead th { padding: 0 14px 10px 0; text-align: left; font-size: 15px; font-weight: 600; color: var(--tinta-2); border-bottom: 3px solid var(--petroleo); }
+  tbody :is(th, td) { padding: 13px 14px 13px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--linha); }
+  tbody th { font-weight: 550; min-width: 11em; }
+  td:nth-child(n + 3) { white-space: nowrap; color: var(--tinta-2); }
+  .temps { padding: 24px 26px 22px; border: 2px solid var(--petroleo); border-radius: 14px; }
+  figcaption { font-weight: 700; font-size: 20px; line-height: 1.25; }
+  .temps ul { margin-top: 18px; display: grid; gap: 12px; }
+  .temps li { display: grid; gap: 4px; font-size: 16px; line-height: 1.3; }
+  .temps li div { position: relative; height: 22px; background: linear-gradient(#08303b1f 0 0) center / 100% 2px no-repeat; }
+  .temps i { position: absolute; inset-block: 2px; border-radius: 4px; background: linear-gradient(90deg, #1fa5bd, var(--agua)); }
+  .temps b { position: absolute; top: 50%; translate: 8px -50%; font-size: 15px; font-weight: 650; white-space: nowrap; background: #fff; padding-right: 6px; line-height: 1; }
+  .temps li:last-child b { translate: calc(-100% - 46px) -50%; padding: 0 6px; }
+  .temps p { margin-top: 16px; font-size: 15px; line-height: 1.45; color: var(--tinta-2); }
+
+  .clara { background: #f4f1ea; }
+  .tres { margin-top: 32px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px clamp(28px, 4vw, 60px); }
+  .tres p { margin-top: 10px; color: var(--tinta-2); }
+  .tres a, .intro a { color: var(--tinta); font-weight: 600; }
+  .resumo { margin-top: 36px; padding: 20px 26px; max-width: 48em; border-radius: 12px; background: #fff; font-size: 19px; font-weight: 600; line-height: 1.45; }
+
+  .lado { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 44px clamp(36px, 6vw, 96px); align-items: start; }
+  .pedir { margin-top: 24px; }
+  .pedir li { position: relative; padding: 14px 0 14px 34px; border-top: 1px solid var(--linha); font-size: 18px; line-height: 1.4; }
+  .pedir li::before { content: ''; position: absolute; left: 0; top: 17px; width: 18px; height: 18px; border: 2.500px solid var(--petroleo); border-radius: 5px; }
+  .caixa { padding: 28px 30px 30px; border-radius: 14px; background: var(--petroleo); color: #fff; }
+  .caixa h2 { font-size: 26px; }
+  .caixa p { margin-top: 14px; color: #d5e6ea; }
+
+  .ferramentas { padding-top: 0; }
+  .duas-cartas { margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .duas-cartas a { display: flex; gap: 24px; align-items: center; padding: 24px; border: 2px solid var(--petroleo); border-radius: 14px; text-decoration: none; }
+  .duas-cartas a:hover { background: var(--agua-clara); }
+  .duas-cartas svg { flex: none; }
+  .duas-cartas b { display: block; margin-bottom: 6px; font-size: 21px; line-height: 1.2; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-color: var(--fenol); }
+  .duas-cartas span { color: var(--tinta-2); line-height: 1.45; }
+  .duas-cartas b { color: var(--tinta); }
+
+  .final { background: var(--petroleo); color: #fff; padding-block: clamp(44px, 5vw, 72px); }
+  .final p { margin-top: 12px; font-size: 18px; color: #c3dde2; }
+  .final .btn { margin-top: 24px; }
+  .fontes { padding-block: 44px 60px; font-size: 16px; }
+  .fontes h2 { font-size: 22px; }
+  .fontes li { margin-top: 8px; }
+  .fontes p { margin-top: 18px; color: var(--tinta-2); max-width: 46em; }
+
+  @media (max-width: 1080px) {
+    #checklist { grid-template-columns: minmax(0, 1fr); padding-bottom: 0; }
+    .painel { position: sticky; top: auto; bottom: 0; z-index: 4; margin-inline: calc(var(--margem) * -1); padding: 12px var(--margem) 14px; background: #fff; border-top: 2px solid var(--petroleo); grid-template-columns: auto 1fr; align-items: center; gap: 10px 16px; }
+    .tanque { display: flex; align-items: center; gap: 12px; }
+    .tanque svg { width: 78px; }
+    .numero { position: static; font-size: 15px; white-space: nowrap; }
+    .numero b { font-size: 26px; }
+    .recado, .mini, .painel .outros { display: none; }
+    .painel .btn { min-height: 50px; padding-inline: 12px; font-size: 17px; justify-self: end; width: min(100%, 320px); }
+    .celular { display: grid; margin-top: 20px; }
+  }
+  @media (max-width: 860px) {
+    .abre .dentro, .duas, .tres, .lado, .duas-cartas { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 560px) {
+    .grupo { padding-inline: 16px; }
+    .item { grid-template-columns: 28px 1fr; }
+    .item small { grid-column: 2; margin-top: -10px; }
+    .painel { gap: 10px; } .tanque { gap: 8px; } .tanque svg { width: 62px; } .painel .btn svg { display: none; }
+    .duas-cartas a { padding: 18px; gap: 18px; }
+    .duas-cartas svg { width: 72px; height: auto; }
+    table { font-size: 16px; }
+    td:nth-child(4), thead th:nth-child(4) { display: none; }
+  }
+
+  @media print {
+    .abre .vale, .painel, .celular, .tipo, #faixas, #quimico, .lado, .ferramentas, .final, .fontes li { display: none !important; }
+    .abre, #checklist, .fontes { padding: 0; background: none; }
+    h1 { font-size: 22pt; } .intro { display: none; } .fonte { margin-top: 4pt; font-size: 9pt; }
+    #checklist { display: block; margin-top: 8pt; } #checklist h2 { display: none; }
+    .folha { columns: 2; column-gap: 9mm; }
+    .grupo { margin: 0 0 9pt; padding: 0 0 2pt; border: 0; break-inside: avoid; }
+    .grupo legend { font-size: 12pt; padding: 0 0 2pt; } .grupo legend small { display: none; }
+    .item { padding: 3.500pt 0; font-size: 9.500pt; line-height: 1.3; gap: 7pt; grid-template-columns: 12pt 1fr auto; }
+    .item input { width: 12pt; height: 12pt; border-width: 1pt; border-radius: 2pt; print-color-adjust: exact; }
+    .item input::after { width: 7pt; height: 3.500pt; border-width: 0 0 1.500pt 1.500pt; }
+    .item small { font-size: 7.500pt; }
+    .fontes h2 { display: none; } .fontes p { font-size: 8pt; }
+  }
+</style>

@@ -1,0 +1,58 @@
+---
+import { dados, linkWhats, MENSAGEM_PADRAO, whatsFormatado } from '../dados';
+import { url } from '../lib/url';
+import Marca from './Marca.astro';
+const ano = new Date().getFullYear();
+---
+<footer>
+  <div class="dentro">
+    <div class="quem">
+      <Marca />
+      <p>Responsabilidade técnica e tratamento de água de piscinas em {dados.cidadeBase} e região.</p>
+    </div>
+    <nav aria-label="Seções">
+      <h2>No site</h2>
+      <a href={url('#rotina')}>Como trabalhamos</a>
+      <a href={url('#servicos')}>Serviços</a>
+      <a href={url('#equipe')}>Quem somos</a>
+      <a href={url('#duvidas')}>Dúvidas</a>
+    </nav>
+    <nav aria-label="Material gratuito">
+      <h2>De graça para o seu local</h2>
+      <a href={url('norma/')}>Checklist da norma de SC</a>
+      <a href={url('ficha/')}>Ficha mensal para imprimir</a>
+      <a href={url('placa/')}>Placa de regras com lotação</a>
+    </nav>
+    <div>
+      <h2>Contato</h2>
+      <a href={linkWhats(MENSAGEM_PADRAO)}>WhatsApp{whatsFormatado() && ` ${whatsFormatado()}`}</a>
+      {dados.email && <a href={`mailto:${dados.email}`}>{dados.email}</a>}
+      {dados.instagram && <a href={`https://www.instagram.com/${dados.instagram}/`}>@{dados.instagram} no Instagram</a>}
+      <p>{dados.cidadeBase}, Santa Catarina</p>
+    </div>
+  </div>
+  <div class="dentro base">
+    {dados.equipe.map((m) => <p>{m.nome}, {m.titulo}, {m.registro} (XIII Região)</p>)}
+    <p>© {ano} {dados.nome}{dados.cnpj && `, CNPJ ${dados.cnpj}`}</p>
+  </div>
+</footer>
+<style>
+  footer {
+    padding: 92px var(--margem) 44px; color: var(--tinta);
+    background:
+      linear-gradient(#bdb6a5 0 0) 0 0 / 100% 11px no-repeat,
+      repeating-linear-gradient(90deg, #0000 0 198px, #a59d8b66 198px 200px) 0 0 / 100% 44px no-repeat,
+      linear-gradient(#a59d8b66 0 0) 0 44px / 100% 2px no-repeat,
+      var(--cimento);
+  }
+  .dentro { display: grid; grid-template-columns: 1.5fr 1fr 1.2fr 1.1fr; gap: 36px clamp(24px, 4vw, 60px); }
+  .quem p { margin-top: 16px; max-width: 22em; font-size: 16px; }
+  h2 { font-size: 17px; letter-spacing: 0; line-height: 1.3; margin-bottom: 6px; }
+  nav a, .dentro > div:last-child a { display: block; width: fit-content; padding: 6px 0; font-size: 16.500px; line-height: 1.35; overflow-wrap: anywhere; text-decoration-color: #08303b66; }
+  a:hover { text-decoration-color: var(--fenol) !important; text-decoration-thickness: 2px; }
+  .dentro > div:last-child p { padding: 6px 0; font-size: 16.500px; }
+  .base { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 40px; padding-top: 20px; border-top: 1px solid #08303b40; font-size: 15px; line-height: 1.5; }
+  .dentro.base p:last-child { padding: 0; font-size: 15px; margin-left: auto; }
+  @media (max-width: 1000px) { .dentro { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .dentro { grid-template-columns: 1fr; gap: 28px; } .dentro.base p:last-child { margin-left: 0; } footer { padding-bottom: 96px; } }
+</style>

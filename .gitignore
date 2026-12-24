@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.env
+.DS_Store
+*.log
+
+# Documentos internos (propostas, contratos, CPF) nunca vao para o repositorio
+*.pdf
+*.docx
+documentos/

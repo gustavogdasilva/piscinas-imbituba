@@ -1,0 +1,28 @@
+---
+import { dados } from '../dados';
+import { url } from '../lib/url';
+interface Props { clara?: boolean }
+const { clara = false } = Astro.props;
+---
+<a class:list={['marca', { clara }]} href={url()}>
+  <svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true">
+    <rect class="caixa" width="42" height="42" rx="10" />
+    <path class="tubo" d="M10.5 7.5h8v21a4 4 0 0 1-8 0z" />
+    <path d="M10.5 17.5h8v11a4 4 0 0 1-8 0z" fill="#e5709c" />
+    <path class="tubo" d="M23.5 7.5h8v21a4 4 0 0 1-8 0z" />
+    <path d="M23.5 17.5h8v11a4 4 0 0 1-8 0z" fill="#ee7442" />
+  </svg>
+  <span><b>{dados.nome}</b> <small>{dados.descritor}</small></span><span class="so-leitor"> Página inicial</span>
+</a>
+<style>
+  .marca { display: inline-flex; align-items: center; gap: 12px; color: var(--tinta); text-decoration: none; }
+  .marca span:not(.so-leitor) { display: grid; line-height: 1.1; }
+  b { font-size: 21px; font-weight: 700; letter-spacing: -0.01em; }
+  small { font-size: 14px; color: var(--tinta-2); }
+  .caixa { fill: var(--petroleo); }
+  .tubo { fill: #fff; }
+  .clara { color: #fff; }
+  .clara small { color: #b9d8de; }
+  .clara .caixa { fill: #fff; }
+  .clara .tubo { fill: #d5e6ea; }
+</style>

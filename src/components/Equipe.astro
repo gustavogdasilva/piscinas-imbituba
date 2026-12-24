@@ -1,0 +1,93 @@
+---
+import { dados, emPrevia } from '../dados';
+
+const INICIO = 2000;
+const ATUAL = new Date().getFullYear();
+const FIM = ATUAL + 1;
+const p = (ano: number) => (((ano - INICIO) / (FIM - INICIO)) * 100).toFixed(2) + '%';
+const marcos = [2000, 2005, 2010, 2015, 2020, 2025];
+const fotos = import.meta.glob<{ default: ImageMetadata }>('../fotos/*.{jpg,jpeg,png,webp}', { eager: true });
+const foto = (nome: string) => (nome ? fotos[`../fotos/${nome}`]?.default : undefined);
+import { Image } from 'astro:assets';
+---
+
+<section class="faixa" id="equipe" aria-labelledby="equipe-t">
+  <div class="dentro">
+    <h2 id="equipe-t">Quem visita sua piscina é quem assina por ela</h2>
+    <p class="intro">
+      Somos dois profissionais da Química com registro no Conselho Regional de Química de Santa Catarina (CRQ-XIII). Você
+      sabe o nome, a formação e o número de quem responde pela água. Se quiser confirmar os registros, pergunte ao
+      <a href="https://www.crqsc.gov.br/">CRQ-SC</a>.
+    </p>
+
+    <div class="quadro">
+      {dados.equipe.map((m) => {
+        const f = foto(m.foto);
+        return (
+          <article id={m.id}>
+            <header>
+              {f && <Image class="foto" src={f} alt={`Foto de ${m.nome}`} widths={[180, 360]} sizes="180px" />}
+              {!f && emPrevia && <div class="foto vaga"><span>Foto<br />aqui</span></div>}
+              <h3>{m.nome}</h3>
+              <p>{m.titulo}{m.formacao && <><br />{m.formacao}</>}</p>
+              <p class="registro">{m.registro}<small>XIII Região, SC</small></p>
+            </header>
+            <ul>
+              {m.resumo && <li class="resumo"><p>{m.resumo}</p></li>}
+              {m.experiencias.map((e) => (
+                <li class:list={{ solta: !e.inicio }}>
+                  <p><b>{e.cargo}</b>{e.local && <span>{e.local}</span>}</p>
+                  {e.inicio && (
+                    <div class="linha">
+                      <i style={`left:${p(e.inicio)};width:calc(${p(e.fim ? e.fim + 1 : FIM)} - ${p(e.inicio)})`}>
+                        {e.inicio} {e.fim ? `a ${e.fim}` : 'até hoje'}
+                      </i>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </article>
+        );
+      })}
+      <div class="eixo" aria-hidden="true"><div>{marcos.map((a) => <span style={`left:${p(a)}`}>{a}</span>)}</div></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .quadro { margin-top: clamp(36px, 4.5vw, 60px); --esq: minmax(0, 330px); --vao: clamp(28px, 4vw, 64px); }
+  article { display: grid; grid-template-columns: var(--esq) minmax(0, 1fr); gap: var(--vao); padding: 34px 0 38px; border-top: 3px solid var(--petroleo); }
+  h3 { font-size: clamp(23px, 2.1vw, 28px); line-height: 1.12; }
+  header p { margin-top: 8px; font-size: 18px; color: var(--tinta-2); }
+  .foto { width: 150px; height: 180px; object-fit: cover; border-radius: 10px; margin-bottom: 18px; }
+  .vaga { display: grid; place-items: center; border: 2px dashed #0a3a4780; background: var(--agua-clara); text-align: center; font-size: 15px; font-weight: 600; line-height: 1.3; }
+  header .registro {
+    margin-top: 18px; width: fit-content; padding: 8px 14px 7px; border: 2px solid var(--petroleo); border-radius: 8px;
+    font-weight: 700; font-size: 19px; line-height: 1.15; color: var(--tinta); font-variant-numeric: tabular-nums;
+  }
+  .registro small { display: block; font-size: 14px; font-weight: 500; color: var(--tinta-2); }
+  ul { display: grid; gap: 24px; align-content: start; }
+  li p { font-size: 18px; line-height: 1.35; }
+  li b { font-weight: 650; }
+  li span { display: block; font-size: 16px; color: var(--tinta-2); }
+  .resumo p { max-width: 34em; font-size: clamp(19px, 1.65vw, 22px); line-height: 1.42; text-wrap: balance; }
+  .linha { position: relative; height: 38px; margin-top: 9px; background: repeating-linear-gradient(90deg, #08303b24 0 1.5px, #0000 1.5px 18.519%); }
+  .linha i {
+    position: absolute; inset-block: 0; padding-left: 12px; display: flex; align-items: center; border-radius: 6px;
+    background: linear-gradient(90deg, #0b7f98, #0a6a83); color: #fff; font-style: normal; font-weight: 650; font-size: 16px; white-space: nowrap;
+  }
+  .solta { padding: 14px 18px; border-radius: 10px; background: var(--agua-clara); }
+  .eixo { display: grid; grid-template-columns: var(--esq) minmax(0, 1fr); gap: var(--vao); border-top: 1px solid var(--linha); }
+  .eixo div { grid-column: 2; position: relative; height: 34px; }
+  .eixo span { position: absolute; top: 8px; font-size: 15px; color: var(--tinta-2); }
+
+  @media (max-width: 860px) {
+    header:has(.foto) { display: grid; grid-template-columns: 116px 1fr; column-gap: 18px; align-content: start; }
+    header .foto { grid-row: 1 / 5; width: 116px; height: 140px; margin: 0; }
+    article, .eixo { grid-template-columns: minmax(0, 1fr); }
+    article { gap: 24px; padding: 26px 0 30px; }
+    .eixo div { grid-column: 1; }
+  }
+  @media (max-width: 480px) { .linha i { padding-left: 8px; font-size: 15px; font-stretch: 80%; } .eixo span:nth-child(even) { display: none; } }
+</style>

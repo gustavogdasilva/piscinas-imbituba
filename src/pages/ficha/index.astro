@@ -1,0 +1,224 @@
+---
+import Base from '../../layouts/Base.astro';
+import BotaoZap from '../../components/BotaoZap.astro';
+import { dados } from '../../dados';
+import { url } from '../../lib/url';
+
+const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+const finalidades = ['Recreação', 'Prática de esportes', 'Uso terapêutico', 'Promoção da saúde'];
+const agora = new Date();
+const endereco = new URL(url(), Astro.site).href.replace(/^https?:\/\//, '').replace(/\/$/, '');
+const dias = Array.from({ length: 31 }, (_, i) => i + 1);
+---
+<Base
+  titulo={`Ficha de controle da qualidade da água de piscina para imprimir | ${dados.nome}`}
+  descricao="Ficha mensal com os campos do Anexo I da norma de Santa Catarina: pH, cloro livre e temperaturas. Preencha os dados do local, imprima de graça e anote todo dia."
+>
+  <section class="faixa topo">
+    <div class="dentro grade">
+      <div class="lado">
+        <h1>Ficha mensal da água da piscina</h1>
+        <p class="intro">
+          Traz os campos do modelo oficial de SC e os dias do mês já numerados. Escolha o mês e imprima. O que ficar em
+          branco você completa à mão.
+        </p>
+        <form class="so-js" autocomplete="on">
+          <div class="dois">
+            <label><span>Mês</span><select name="mes">{meses.map((m, i) => <option value={i} selected={i === agora.getMonth()}>{m}</option>)}</select></label>
+            <label><span>Ano</span><input name="ano" type="number" min="2020" max="2100" value={agora.getFullYear()} /></label>
+          </div>
+          <details>
+            <summary>Preencher os dados do local</summary>
+            <div class="campos">
+              <label class="larga"><span>Razão social ou nome do condomínio</span><input name="razao" maxlength="70" autocomplete="organization" /></label>
+              <label><span>CNPJ</span><input name="cnpj" maxlength="18" inputmode="numeric" autocomplete="off" /></label>
+              <label><span>Nome fantasia</span><input name="fantasia" maxlength="40" /></label>
+              <label><span>Tipo de estabelecimento</span><input name="tipo" maxlength="40" placeholder="Condomínio, hotel..." /></label>
+              <label><span>Alvará sanitário nº</span><input name="alvara" maxlength="24" /></label>
+              <label class="larga"><span>Endereço</span><input name="endereco" maxlength="70" autocomplete="street-address" /></label>
+              <label><span>Bairro</span><input name="bairro" maxlength="30" /></label>
+              <label><span>CEP</span><input name="cep" maxlength="10" inputmode="numeric" autocomplete="postal-code" /></label>
+              <label><span>Município</span><input name="municipio" maxlength="30" placeholder={dados.cidadeBase} /></label>
+              <label><span>Telefone</span><input name="telefone" type="tel" maxlength="20" autocomplete="tel" /></label>
+              <label class="larga"><span>E-mail</span><input name="email" type="email" maxlength="50" autocomplete="email" /></label>
+              <label class="larga"><span>Responsável técnico</span><input name="rt" maxlength="50" autocomplete="off" /></label>
+              <label><span>Conselho de classe</span><input name="conselho" maxlength="16" placeholder="CRQ-XIII" autocomplete="off" /></label>
+              <label><span>Nº no conselho</span><input name="registro" maxlength="16" autocomplete="off" /></label>
+              <label class="larga"><span>Horário de funcionamento</span><input name="horario" maxlength="50" placeholder="8h às 22h" /></label>
+              <fieldset class="larga">
+                <legend>Finalidade</legend>
+                <div>{finalidades.map((f, i) => <label class="op"><input type="checkbox" name="fim" value={i} /> {f}</label>)}</div>
+              </fieldset>
+            </div>
+            <p class="dica">Esses dados ficam só neste aparelho, para você não digitar de novo no mês que vem. <button type="button" data-apagar>Apagar tudo</button></p>
+          </details>
+          <button class="btn" type="submit">Imprimir ou salvar em PDF</button>
+        </form>
+        <ul class="dicas">
+          <li>Meça todo dia, de preferência no mesmo horário. Se medir de novo no mesmo dia, use a coluna de observações.</li>
+          <li>Com pH fora de 7,2 a 7,8 ou cloro livre fora de 0,8 a 3,0 mg/L, a piscina só volta ao uso depois de corrigida.</li>
+          <li>O responsável técnico confere, assina e data no mínimo uma vez por mês. Guarde a ficha por um ano.</li>
+        </ul>
+      </div>
+
+      <div class="quadro">
+        <article class="folha" aria-label="Prévia da ficha">
+          <h2>Ficha de controle da qualidade da água</h2>
+          <div class="cab">
+            <p style="--c:8"><i>Razão social</i><b data-v="razao"></b></p><p style="--c:4"><i>CNPJ</i><b data-v="cnpj"></b></p>
+            <p style="--c:7"><i>Nome fantasia</i><b data-v="fantasia"></b></p><p style="--c:5"><i>Tipo de estabelecimento</i><b data-v="tipo"></b></p>
+            <p style="--c:6"><i>Alvará sanitário nº</i><b data-v="alvara"></b></p><p style="--c:3"><i>Expedição</i><b class="data">/&emsp;/</b></p><p style="--c:3"><i>Validade</i><b class="data">/&emsp;/</b></p>
+            <p style="--c:12"><i>Endereço</i><b data-v="endereco"></b></p>
+            <p style="--c:4"><i>Bairro</i><b data-v="bairro"></b></p><p style="--c:3"><i>CEP</i><b data-v="cep"></b></p><p style="--c:3"><i>Município</i><b data-v="municipio"></b></p><p style="--c:2"><i>Código</i><b></b></p>
+            <p style="--c:5"><i>Telefone</i><b data-v="telefone"></b></p><p style="--c:7"><i>E-mail</i><b data-v="email"></b></p>
+            <p style="--c:12"><i>Responsável técnico pela piscina</i><b data-v="rt"></b></p>
+            <p style="--c:4"><i>Conselho</i><b data-v="conselho"></b></p><p style="--c:4"><i>Nº</i><b data-v="registro"></b></p><p style="--c:4"><i>CPF</i><b></b></p>
+            <p style="--c:12"><i>Horário de funcionamento</i><b data-v="horario"></b></p>
+            <p style="--c:12" class="fim"><i>Finalidade</i>{finalidades.map((f) => <span><u></u>{f}</span>)}</p>
+          </div>
+          <table>
+            <caption>Mês: <b data-mes>{meses[agora.getMonth()]}</b> Ano: <b data-ano>{agora.getFullYear()}</b></caption>
+            <thead><tr><th>Dia</th><th>Horário</th><th>pH</th><th>Cloro livre (mg/L)</th><th>Água (°C)</th><th>Ambiente (°C)</th><th>Observações</th></tr></thead>
+            <tbody>{dias.map((d) => <tr data-dia={d}><th scope="row"><b>{d}</b><span></span></th><td></td><td></td><td></td><td></td><td></td><td></td></tr>)}</tbody>
+          </table>
+          <div class="assina"><p><span></span>Assinatura do responsável técnico</p><p><span></span>Data da conferência</p></div>
+          <footer>
+            <span>Anexo I da Resolução Normativa DIVS/SES/SUV nº 4/2022. pH 7,2 a 7,8. Cloro livre 0,8 a 3,0 mg/L. Guardar por 1 ano.</span>
+            {!dados.nomeProvisorio && <span>{dados.nome}, {endereco}</span>}
+          </footer>
+        </article>
+      </div>
+    </div>
+  </section>
+  <BotaoZap />
+</Base>
+
+<noscript><style>.so-js { display: none !important; }</style></noscript>
+
+<script>
+  const CHAVE = 'ficha-piscina';
+  const form = document.querySelector<HTMLFormElement>('form')!;
+  const folha = document.querySelector<HTMLElement>('.folha')!;
+  const SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+  const mes = form.elements.namedItem('mes') as HTMLSelectElement;
+  const ano = form.elements.namedItem('ano') as HTMLInputElement;
+  const campos = [...form.querySelectorAll<HTMLInputElement>('.campos input:not([name=fim])')];
+  const fins = [...form.querySelectorAll<HTMLInputElement>('[name=fim]')];
+  const caixas = [...folha.querySelectorAll<HTMLElement>('.fim u')];
+
+  const montar = () => {
+    const m = +mes.value;
+    const a = Math.min(2100, Math.max(2000, Math.trunc(+ano.value) || new Date().getFullYear()));
+    folha.querySelector('[data-mes]')!.textContent = mes.selectedOptions[0].text;
+    folha.querySelector('[data-ano]')!.textContent = String(a);
+    const ultimo = new Date(a, m + 1, 0).getDate();
+    folha.querySelectorAll<HTMLElement>('[data-dia]').forEach((tr) => {
+      const d = +tr.dataset.dia!;
+      const semana = new Date(a, m, d).getDay();
+      tr.classList.toggle('fora', d > ultimo);
+      tr.classList.toggle('fds', d <= ultimo && (semana === 0 || semana === 6));
+      tr.querySelector('span')!.textContent = d > ultimo ? '' : SEMANA[semana];
+    });
+    for (const c of campos) {
+      const alvo = folha.querySelector<HTMLElement>(`[data-v="${c.name}"]`);
+      if (alvo) alvo.textContent = c.value.trim();
+    }
+    fins.forEach((f, i) => { caixas[i].textContent = f.checked ? 'X' : ''; });
+  };
+  const gravar = () => {
+    const d = { campos: Object.fromEntries(campos.filter((c) => c.value.trim()).map((c) => [c.name, c.value.trim()])), fins: fins.filter((f) => f.checked).map((f) => f.value) };
+    try { localStorage.setItem(CHAVE, JSON.stringify(d)); } catch { /* sem armazenamento */ }
+  };
+
+  const hoje = new Date();
+  mes.value = String(hoje.getMonth());
+  ano.value = String(hoje.getFullYear());
+  try {
+    const d = JSON.parse(localStorage.getItem(CHAVE) ?? '{}');
+    campos.forEach((c) => { if (typeof d.campos?.[c.name] === 'string') c.value = d.campos[c.name]; });
+    fins.forEach((f) => { f.checked = Array.isArray(d.fins) && d.fins.includes(f.value); });
+    if (Object.keys(d.campos ?? {}).length) form.querySelector('details')!.open = true;
+  } catch { /* começa em branco */ }
+
+  form.addEventListener('input', () => { montar(); gravar(); });
+  form.addEventListener('submit', (e) => { e.preventDefault(); montar(); print(); });
+  form.querySelector('[data-apagar]')!.addEventListener('click', () => {
+    campos.forEach((c) => { c.value = ''; });
+    fins.forEach((f) => { f.checked = false; });
+    try { localStorage.removeItem(CHAVE); } catch { /* nada a apagar */ }
+    montar();
+  });
+  montar();
+</script>
+
+<style>
+  h1 { font-size: clamp(34px, 4vw, 54px); line-height: 1.05; letter-spacing: -0.02em; }
+  .topo { padding-top: clamp(32px, 4.4vw, 64px); }
+  .grade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 620px); gap: 48px clamp(36px, 5vw, 84px); align-items: start; }
+  form { margin-top: 28px; display: grid; gap: 20px; }
+  .dois, .campos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .dois label, .campos > label { display: grid; gap: 6px; font-weight: 600; font-size: 16.500px; line-height: 1.3; align-content: end; }
+  .larga { grid-column: 1 / -1; }
+  input:not([type='checkbox']), select { width: 100%; min-width: 0; min-height: 50px; padding: 8px 14px; border: 2px solid #0a3a4780; border-radius: 9px; background: #fff; font-weight: 500; font-size: 18px; }
+  input::placeholder { color: #5f7a83; }
+  details { border: 2px solid var(--petroleo); border-radius: 12px; }
+  summary { padding: 14px 18px; font-weight: 650; font-size: 18px; cursor: pointer; }
+  details[open] { padding-bottom: 18px; }
+  .campos { padding: 4px 18px 0; }
+  fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+  legend { padding: 0; font-weight: 600; font-size: 16.500px; }
+  fieldset div { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .op { display: flex; gap: 10px; align-items: center; min-height: 42px; cursor: pointer; line-height: 1.3; }
+  .op input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--agua); }
+  .dica { margin: 14px 18px 0; font-size: 16px; color: var(--tinta-2); line-height: 1.5; }
+  .dica button { padding: 4px 0; border: 0; background: none; font-weight: 600; color: var(--tinta); text-decoration: underline; cursor: pointer; }
+  form .btn { justify-self: start; }
+  .dicas { margin-top: 32px; display: grid; gap: 12px; }
+  .dicas li { position: relative; padding-left: 26px; color: var(--tinta-2); line-height: 1.5; }
+  .dicas li::before { content: ''; position: absolute; left: 0; top: 0.42em; width: 11px; height: 11px; border-radius: 3px; background: #35c0d2; }
+
+  .quadro { container-type: inline-size; position: sticky; top: 90px; }
+  .folha {
+    --mm: calc(100cqw / 210);
+    width: calc(210 * var(--mm)); height: calc(297 * var(--mm)); overflow: hidden; display: flex; flex-direction: column;
+    padding: calc(9 * var(--mm)) calc(12 * var(--mm)) calc(6 * var(--mm)); background: #fff; color: #10262d;
+    border: 1px solid #0a3a4755; box-shadow: 10px 12px 0 #0a3a4726; font-size: calc(3.3 * var(--mm)); line-height: 1.2;
+  }
+  .folha h2 { font-size: calc(6 * var(--mm)); letter-spacing: -0.01em; }
+  .cab { margin-top: calc(3 * var(--mm)); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: calc(0.9 * var(--mm)) calc(3 * var(--mm)); }
+  .cab p { grid-column: span var(--c); display: flex; align-items: end; gap: calc(1.4 * var(--mm)); height: calc(5.5 * var(--mm)); min-width: 0; }
+  .cab i { flex: none; font-style: normal; font-stretch: 88%; color: #33505a; }
+  .cab b { flex: 1; min-width: 0; height: 100%; display: flex; align-items: end; overflow: hidden; white-space: nowrap; border-bottom: calc(0.25 * var(--mm)) solid #33505a; font-weight: 600; font-size: calc(3.5 * var(--mm)); }
+  .cab .data { justify-content: center; color: #33505a; font-weight: 400; }
+  .fim { gap: calc(5 * var(--mm)) !important; }
+  .fim span { display: flex; align-items: center; gap: calc(1.4 * var(--mm)); }
+  .fim u { width: calc(3.8 * var(--mm)); height: calc(3.8 * var(--mm)); display: grid; place-items: center; border: calc(0.3 * var(--mm)) solid #10262d; text-decoration: none; font-weight: 700; font-size: calc(3 * var(--mm)); line-height: 1; }
+  table { margin-top: calc(2.4 * var(--mm)); width: 100%; border-collapse: collapse; table-layout: fixed; }
+  caption { padding-bottom: calc(1.6 * var(--mm)); text-align: left; font-size: calc(4 * var(--mm)); }
+  caption b { margin-right: calc(5 * var(--mm)); }
+  th, td { border: calc(0.25 * var(--mm)) solid #33505a; padding: 0 calc(1 * var(--mm)); text-align: center; }
+  thead th { height: calc(6.4 * var(--mm)); font-size: calc(3 * var(--mm)); font-weight: 650; font-stretch: 85%; background: #dcebee; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  thead th:nth-child(1) { width: 8%; } thead th:nth-child(2) { width: 11%; } thead th:nth-child(3) { width: 9%; } thead th:nth-child(4) { width: 14%; }
+  thead th:nth-child(5) { width: 11%; } thead th:nth-child(6) { width: 12%; }
+  tbody tr { height: calc(5.75 * var(--mm)); }
+  tbody th { font-weight: 400; font-size: calc(3.3 * var(--mm)); line-height: 1; white-space: nowrap; }
+  tbody th b { display: inline-block; width: 1.4em; text-align: right; font-weight: 700; }
+  tbody th span { display: inline-block; width: 2em; margin-left: 0.3em; text-align: left; font-size: 0.82em; color: #33505a; }
+  .fds { background: #eef6f7; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .fora { visibility: hidden; }
+  .assina { margin-top: auto; padding-top: calc(5 * var(--mm)); display: grid; grid-template-columns: 1.8fr 1fr; gap: calc(10 * var(--mm)); }
+  .assina span { display: block; height: calc(5 * var(--mm)); margin-bottom: calc(1 * var(--mm)); border-bottom: calc(0.3 * var(--mm)) solid #10262d; }
+  .folha footer { margin-top: calc(2.6 * var(--mm)); display: flex; justify-content: space-between; gap: 2em; font-size: calc(2.5 * var(--mm)); color: #33505a; }
+
+  @media (max-width: 960px) { .grade { grid-template-columns: minmax(0, 1fr); } .quadro { position: static; max-width: 620px; } }
+  @media (max-width: 480px) { form .btn { width: 100%; } fieldset div { grid-template-columns: 1fr; } .campos { padding-inline: 14px; } }
+
+  @page { size: A4 portrait; margin: 0; }
+  @media print {
+    .lado { display: none !important; }
+    .faixa, .dentro { padding: 0; margin: 0; max-width: none; }
+    .grade { display: block; }
+    .quadro { container-type: normal; position: static; max-width: none; }
+    .folha { --mm: min(100vw / 210, 100vh / 297); box-shadow: none; border: 0; }
+  }
+</style>

@@ -1,0 +1,40 @@
+---
+// Bolhas em posições fixas (nada aleatório a cada publicação).
+const bolhas = Array.from({ length: 64 }, (_, i) => {
+  const a = (i * 0.754877666) % 1, b = (i * 0.569840291) % 1;
+  return { x: 48 + a * 150, y: 146 + b * 96, r: 1.5 + ((i * 7) % 5) * 0.6 };
+}).filter((b) => !(b.y < 175 && b.x < 134) && Math.abs(b.x - 158) > 8);
+---
+<svg viewBox="0 0 420 320" role="img" aria-label="Corte de uma estação de tratamento de efluentes de lodo ativado: tanque de aeração, decantador e retorno de lodo">
+  <defs>
+    <linearGradient id="ce-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c49a68" /><stop offset="1" stop-color="#8b6540" /></linearGradient>
+    <linearGradient id="ce-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fe3e8" /><stop offset="0.5" stop-color="#58b3bf" /><stop offset="0.68" stop-color="#8f7350" /><stop offset="1" stop-color="#6f4f31" /></linearGradient>
+  </defs>
+  <!-- soprador e quadro elétrico -->
+  <g stroke="#0a3a47" stroke-width="2.500" stroke-linejoin="round">
+    <rect x="58" y="66" width="84" height="48" rx="7" fill="#35a9bd" /><path d="M58 73a7 7 0 0 1 7-7h70a7 7 0 0 1 7 7v7H58Z" fill="#7fd3de" />
+    <rect x="292" y="40" width="42" height="56" rx="4" fill="#eef3f4" /><path d="M313 96V116" stroke-width="6" />
+  </g>
+  <path d="M70 90H96M70 98H96M70 106H96" stroke="#0a3a47" stroke-width="3" stroke-linecap="round" />
+  <circle cx="121" cy="97" r="10" fill="#0a3a47" /><circle cx="121" cy="97" r="4" fill="#7fd3de" />
+  <circle cx="305" cy="54" r="4" fill="#3fa45b" /><circle cx="321" cy="54" r="4" fill="#e4512b" /><path d="M302 70H324M302 79H324" stroke="#0a3a47" stroke-width="2.500" />
+  <!-- laje -->
+  <rect x="16" y="112" width="388" height="14" rx="3" fill="#efeadf" /><rect x="16" y="120" width="388" height="6" fill="#cfc8b8" />
+  <rect x="164" y="107" width="34" height="7" rx="2" fill="#5b7c86" /><rect x="352" y="107" width="34" height="7" rx="2" fill="#5b7c86" />
+  <!-- tanques -->
+  <path d="M30 126H216V268H30Z" fill="#cfc8b8" /><path d="M226 126H394V206L340 280H280L226 206Z" fill="#cfc8b8" />
+  <rect x="40" y="140" width="166" height="118" fill="url(#ce-a)" /><path d="M236 140H384V203L335 270H285L236 203Z" fill="url(#ce-b)" />
+  <rect x="40" y="126" width="166" height="14" fill="#0a3a47" /><rect x="236" y="126" width="148" height="14" fill="#0a3a47" />
+  <!-- ar: do soprador aos difusores -->
+  <path d="M150 90H154Q158 90 158 94V250" fill="none" stroke="#0a3a47" stroke-width="8" /><path d="M142 90H154Q158 90 158 94V250" fill="none" stroke="#dfe8ea" stroke-width="5" />
+  <path d="M52 250H194" stroke="#dfe8ea" stroke-width="5" stroke-linecap="round" />
+  <g fill="#0a3a47">{[60, 86, 112, 138, 164, 186].map((x) => <path d={`M${x - 7} 248a7 5 0 0 1 14 0Z`} />)}</g>
+  <g fill="#fff" opacity="0.62">{bolhas.map((b) => <circle cx={b.x.toFixed(1)} cy={b.y.toFixed(1)} r={b.r.toFixed(1)} />)}</g>
+  <!-- passagem para o decantador -->
+  <path d="M206 158H290V196" fill="none" stroke="#0a3a47" stroke-width="13" /><path d="M202 158H290V196" fill="none" stroke="#c49a68" stroke-width="8" />
+  <!-- saída da água tratada -->
+  <path d="M384 154H420" stroke="#0a3a47" stroke-width="13" /><path d="M380 154H420" stroke="#9fe3e8" stroke-width="8" />
+  <!-- retorno de lodo -->
+  <path d="M310 270V294H20V166H42" fill="none" stroke="#e2b47a" stroke-width="6" stroke-linejoin="round" /><path d="M36 156L52 166L36 176Z" fill="#e2b47a" />
+  <g font-size="16" font-weight="700" fill="#fff"><text x="62" y="164">Aeração</text><text x="300" y="184" fill="#06303b" font-size="15">Decantação</text><text x="98" y="312" font-size="15" font-weight="600" fill="#f1d3a8">Retorno de lodo</text></g>
+</svg>

@@ -1,0 +1,270 @@
+---
+import { linkWhats, MENSAGEM_PADRAO, regiao } from '../dados';
+import { DPD, VERMELHO_DE_FENOL, corDoReagente, faixaDeCores } from '../lib/cores';
+import { FAIXA, ler, numero } from '../lib/quimica';
+import { url } from '../lib/url';
+import IconeZap from './IconeZap.astro';
+
+const inicial = { ph: 7.4, cloro: 1.5 };
+const leitura = ler(inicial.ph, inicial.cloro);
+
+const PH = { min: 6.6, max: 8.4, passo: 0.1 };
+const CLORO = { min: 0, max: 5, passo: 0.1 };
+const pos = (v: number, e: { min: number; max: number }) => ((v - e.min) / (e.max - e.min)).toFixed(4);
+
+const cenarios = [
+  { nome: 'Água em dia', ph: 7.4, cloro: 1.5 },
+  { nome: 'Choveu muito', ph: 7.0, cloro: 0.5 },
+  { nome: 'Feriado lotado', ph: 7.6, cloro: 0.2 },
+  { nome: 'Exagero no cloro', ph: 8.1, cloro: 4.5 },
+];
+---
+
+<section class="heroi" aria-labelledby="titulo">
+  <div class="texto">
+    <h1 id="titulo">Químicos responsáveis pela água da sua piscina</h1>
+    <p class="lide">
+      Assumimos a responsabilidade técnica da piscina do seu condomínio, hotel, clube ou academia. Visitamos toda
+      semana, treinamos quem cuida da água no dia a dia e deixamos os registros em ordem para a Vigilância Sanitária.
+    </p>
+    <div class="acoes">
+      <a class="btn" href={linkWhats(MENSAGEM_PADRAO)}><IconeZap /> Pedir proposta no WhatsApp</a>
+      <a class="elo" href={url('norma/')}>Ver o que a norma de SC exige</a>
+    </div>
+    <p class="onde">Atendemos {regiao}, em Santa Catarina.</p>
+  </div>
+
+  <div class="borda" aria-hidden="true"><span>1,20 m</span><span>1,40 m</span></div>
+  <div class="agua"><canvas aria-hidden="true"></canvas></div>
+
+  <form class="estojo" aria-labelledby="estojo-titulo" autocomplete="off">
+    <h2 id="estojo-titulo">Teste a água</h2>
+    <p class="convite">Mexa no pH e no cloro e veja o que acontece com a piscina.</p>
+
+    <div class="medida">
+      <i class="cubeta" data-cubeta="ph" style={`--cor:${corDoReagente(VERMELHO_DE_FENOL, inicial.ph)}`}></i>
+      <label for="ph">pH</label>
+      <output for="ph" data-valor="ph">{numero(inicial.ph)}</output>
+      <div class="trilho" style={`--de:${pos(FAIXA.ph.min, PH)};--ate:${pos(FAIXA.ph.max, PH)};--escala:${faixaDeCores(VERMELHO_DE_FENOL)}`}>
+        <input id="ph" type="range" min={PH.min} max={PH.max} step={PH.passo} value={inicial.ph} aria-describedby="faixa-ph" />
+        <span class="chave"><span id="faixa-ph">norma: 7,2 a 7,8</span></span>
+      </div>
+    </div>
+
+    <div class="medida">
+      <i class="cubeta" data-cubeta="cloro" style={`--cor:${corDoReagente(DPD, inicial.cloro)}`}></i>
+      <label for="cloro">Cloro livre</label>
+      <output for="cloro"><span data-valor="cloro">{numero(inicial.cloro)}</span> <small>mg/L</small></output>
+      <div class="trilho" style={`--de:${pos(FAIXA.cloro.min, CLORO)};--ate:${pos(FAIXA.cloro.max, CLORO)};--escala:${faixaDeCores(DPD)}`}>
+        <input id="cloro" type="range" min={CLORO.min} max={CLORO.max} step={CLORO.passo} value={inicial.cloro} aria-describedby="faixa-cloro" />
+        <span class="chave"><span id="faixa-cloro">norma: 0,8 a 3,0</span></span>
+      </div>
+    </div>
+
+    <div class="veredito" data-ok="sim">
+      <div role="status">
+        <strong data-titulo>{leitura.titulo}</strong>
+        <p data-texto>{leitura.texto}</p>
+      </div>
+      <p class="hocl">
+        <span>Cloro na forma que desinfeta</span><b data-hocl>{Math.round(leitura.hocl * 100)}%</b>
+        <i style={`--v:${leitura.hocl.toFixed(3)}`}></i>
+      </p>
+    </div>
+
+    <div class="cenarios" role="group" aria-label="Situações comuns">
+      {cenarios.map((c, i) => (
+        <button type="button" data-ph={c.ph} data-cloro={c.cloro} aria-pressed={i === 0 ? 'true' : 'false'}>{c.nome}</button>
+      ))}
+    </div>
+    <p class="nota">Simulação ilustrativa. O cloro que desinfeta (HOCl) é calculado a 25 °C, sem estabilizante.</p>
+  </form>
+</section>
+<noscript><style>.estojo { display: none !important; }</style></noscript>
+
+<script>
+  import { iniciarAgua } from '../scripts/agua';
+  import { DPD, VERMELHO_DE_FENOL, corDoReagente } from '../lib/cores';
+  import { aparencia, ler, numero } from '../lib/quimica';
+
+  const raiz = document.querySelector<HTMLElement>('.heroi')!;
+  const $ = <T extends HTMLElement>(s: string) => raiz.querySelector<T>(s)!;
+  const caixa = $('.agua');
+  const canvas = $<HTMLCanvasElement>('canvas');
+  const ph = $<HTMLInputElement>('#ph');
+  const cloro = $<HTMLInputElement>('#cloro');
+  const botoes = [...raiz.querySelectorAll<HTMLButtonElement>('.cenarios button')];
+
+  const agua = iniciarAgua(canvas);
+  if (agua) canvas.classList.add('pronta');
+
+  const mostrar = () => {
+    const vPh = +ph.value;
+    const vCl = +cloro.value;
+    const r = ler(vPh, vCl);
+    $('[data-valor=ph]').textContent = numero(vPh);
+    $('[data-valor=cloro]').textContent = numero(vCl);
+    $('[data-cubeta=ph]').style.setProperty('--cor', corDoReagente(VERMELHO_DE_FENOL, vPh));
+    $('[data-cubeta=cloro]').style.setProperty('--cor', corDoReagente(DPD, vCl));
+    ph.setAttribute('aria-valuetext', numero(vPh));
+    cloro.setAttribute('aria-valuetext', `${numero(vCl)} miligramas por litro`);
+
+    const titulo = $('[data-titulo]');
+    if (titulo.textContent !== r.titulo) {
+      titulo.textContent = r.titulo;
+      $('[data-texto]').textContent = r.texto;
+      $('.veredito').dataset.ok = r.dentroDaNorma ? 'sim' : 'nao';
+    }
+    $('[data-hocl]').textContent = `${Math.round(r.hocl * 100)}%`;
+    $('.hocl i').style.setProperty('--v', r.hocl.toFixed(3));
+    for (const b of botoes) b.setAttribute('aria-pressed', String(+b.dataset.ph! === vPh && +b.dataset.cloro! === vCl));
+
+    const { turbidez, algas } = aparencia(vPh, vCl);
+    agua?.definir(turbidez, algas);
+    caixa.style.setProperty('--turvo', turbidez.toFixed(2));
+    caixa.style.setProperty('--alga', algas.toFixed(2));
+  };
+
+  // Uma gota cai na água quando a pessoa dosa ou toca na piscina.
+  const pingar = () => {
+    const r = caixa.getBoundingClientRect();
+    const estreito = r.width < 700;
+    agua?.gota(r.width * (estreito ? 0.5 : 0.3), estreito ? r.height * 0.45 : r.height * 0.5);
+  };
+
+  for (const e of [ph, cloro]) {
+    e.addEventListener('input', mostrar);
+    e.addEventListener('change', pingar);
+  }
+  for (const b of botoes) {
+    b.addEventListener('click', () => {
+      ph.value = b.dataset.ph!;
+      cloro.value = b.dataset.cloro!;
+      mostrar();
+      pingar();
+    });
+  }
+  let ultima = 0;
+  const tocar = (e: PointerEvent) => {
+    if (e.type === 'pointermove' && e.timeStamp - ultima < 220) return;
+    ultima = e.timeStamp;
+    const r = caixa.getBoundingClientRect();
+    agua?.gota(e.clientX - r.left, e.clientY - r.top);
+  };
+  caixa.addEventListener('pointerdown', tocar);
+  caixa.addEventListener('pointermove', (e) => e.pointerType === 'mouse' && tocar(e));
+  mostrar();
+</script>
+
+<style>
+  .heroi {
+    display: grid;
+    grid-template-columns: minmax(var(--margem), 1fr) minmax(0, 790px) minmax(0, 450px) minmax(var(--margem), 1fr);
+    grid-template-rows: auto 54px minmax(380px, 1fr);
+  }
+  .texto { grid-area: 1 / 2 / 2 / 3; padding: clamp(28px, 5vh, 72px) clamp(0px, 3vw, 56px) clamp(36px, 5vh, 60px) 0; }
+  h1 { font-size: clamp(38px, 5.3vw, 72px); line-height: 1.02; letter-spacing: -0.022em; }
+  .lide { margin-top: 22px; max-width: 35em; font-size: clamp(18px, 1.45vw, 20px); line-height: 1.55; color: var(--tinta-2); }
+  .acoes { margin-top: 30px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
+  .onde { margin-top: 18px; font-size: 16px; color: var(--tinta-2); }
+
+  .borda {
+    grid-area: 2 / 1 / 3 / -1; position: relative; z-index: 1;
+    display: grid; grid-template-columns: subgrid; align-items: center;
+    background:
+      repeating-linear-gradient(90deg, #0000 0 198px, #a59d8b59 198px 200px),
+      linear-gradient(#f1eee6, var(--cimento) 76%, #bdb6a5 76% 100%);
+  }
+  .borda span:first-child { grid-area: 1 / 2; justify-self: start; }
+  .borda span:last-child { grid-area: 1 / 2; justify-self: end; margin-right: 90px; }
+  .borda span {
+    padding: 3px 12px 2px; border-radius: 3px; background: #fff; color: var(--petroleo);
+    font-size: 19px; font-weight: 750; line-height: 1.3; box-shadow: 0 0 0 2px #0a3a4730; translate: 0 -7px;
+  }
+
+  .agua {
+    --turvo: 0; --alga: 0;
+    grid-area: 3 / 1 / 4 / -1; position: relative; overflow: hidden; touch-action: pan-y;
+    background:
+      linear-gradient(rgb(178 214 212 / calc(var(--turvo) * 0.9)) 0 0),
+      linear-gradient(rgb(84 128 40 / calc(var(--alga) * 0.75)) 0 0),
+      repeating-linear-gradient(0deg, #ffffff55 0 2px, #0000 2px 32px),
+      repeating-linear-gradient(90deg, #ffffff55 0 2px, #0000 2px 32px),
+      linear-gradient(90deg, #63cbd9, #0b7f98 85%);
+  }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.5s; }
+  canvas.pronta { opacity: 1; }
+
+  /* ---- estojo de teste ---- */
+  .estojo {
+    grid-area: 1 / 3 / 4 / 4; align-self: start; z-index: 2; margin: clamp(24px, 4.4vh, 56px) 0 64px;
+    padding: 24px 26px 20px; border-radius: 16px; background: #fff;
+    border: 2px solid var(--petroleo); box-shadow: 12px 14px 0 rgb(4 34 44 / 0.28);
+  }
+  .estojo h2 { font-size: 26px; }
+  .convite { margin-top: 4px; color: var(--tinta-2); line-height: 1.4; }
+
+  .medida { display: grid; grid-template-columns: 30px 1fr auto; column-gap: 14px; align-items: baseline; margin-top: 18px; }
+  .medida label { font-weight: 600; }
+  output { font-size: 30px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+  output small { font-size: 15px; font-weight: 500; }
+  .cubeta {
+    grid-row: 1 / 3; align-self: center; width: 30px; height: 72px; border-radius: 4px 4px 15px 15px;
+    border: 2px solid var(--petroleo); border-top-width: 5px;
+    background: linear-gradient(90deg, #fff8, #fff0 45%), linear-gradient(#fff 24%, var(--cor) 24%);
+  }
+  .trilho { grid-column: 2 / 4; position: relative; padding-bottom: 22px; }
+  input[type='range'] {
+    appearance: none; display: block; width: 100%; height: 44px; margin: 0; background: none; cursor: grab;
+  }
+  input[type='range']:active { cursor: grabbing; }
+  input::-webkit-slider-runnable-track { height: 20px; border-radius: 5px; background: var(--escala); box-shadow: inset 0 0 0 1px #08303b33; }
+  input::-moz-range-track { height: 20px; border-radius: 5px; background: var(--escala); box-shadow: inset 0 0 0 1px #08303b33; }
+  input::-webkit-slider-thumb {
+    appearance: none; width: 24px; height: 36px; margin-top: -8px; border-radius: 7px;
+    background: linear-gradient(90deg, #0000 9px, var(--petroleo) 9px 11px, #0000 11px) #fff; border: 3px solid var(--petroleo);
+  }
+  input::-moz-range-thumb { width: 18px; height: 30px; border-radius: 7px; background: #fff; border: 3px solid var(--petroleo); }
+  .chave {
+    position: absolute; top: 39px; height: 8px; pointer-events: none;
+    left: calc(12px + (100% - 24px) * var(--de)); width: calc((100% - 24px) * (var(--ate) - var(--de)));
+    border: solid var(--petroleo); border-width: 0 2px 2px;
+  }
+  .chave span { position: absolute; top: 11px; left: 50%; translate: -50% 0; font-size: 14px; line-height: 1; white-space: nowrap; }
+
+  .veredito { margin-top: 14px; padding: 14px 16px 14px; border-radius: 10px; background: #d9f3f1; }
+  .veredito[data-ok='nao'] { background: #ffe3d8; }
+  .veredito [role='status'] { min-height: 4.75em; }
+  .veredito strong { display: flex; align-items: center; gap: 8px; font-size: 19px; line-height: 1.2; }
+  .veredito strong::before {
+    content: '✓'; flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--petroleo); color: #fff; font-size: 14px; font-weight: 700;
+  }
+  .veredito[data-ok='nao'] strong { color: #9c2a10; }
+  .veredito[data-ok='nao'] strong::before { content: '!'; background: #9c2a10; }
+  .veredito p { margin-top: 5px; font-size: 16px; line-height: 1.4; }
+  .hocl { display: grid; grid-template-columns: 1fr auto; font-size: 15px !important; }
+  .hocl i { grid-column: 1 / 3; height: 8px; margin-top: 5px; border-radius: 4px; background: linear-gradient(90deg, var(--petroleo) calc(var(--v) * 100%), #08303b26 0); }
+
+  .cenarios { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+  .cenarios button {
+    min-height: 44px; padding: 6px 12px; border: 2px solid #08303b40; border-radius: 9px; background: #fff;
+    font-size: 15.5px; font-weight: 600; cursor: pointer;
+  }
+  .cenarios button:hover { border-color: var(--petroleo); }
+  .cenarios button[aria-pressed='true'] { background: var(--petroleo); border-color: var(--petroleo); color: #fff; }
+  .nota { margin-top: 12px; font-size: 13.5px; line-height: 1.4; color: var(--tinta-2); }
+
+  @media (max-width: 999px) {
+    .heroi { grid-template-columns: var(--margem) minmax(0, 1fr) var(--margem); grid-template-rows: auto 46px 250px auto; }
+    .texto { grid-area: 1 / 2; padding-right: 0; }
+    .agua { grid-area: 3 / 1 / 5 / -1; }
+    .borda span { font-size: 16px; translate: 0 -5px; }
+    .borda span:last-child { display: none; }
+    .estojo { grid-area: 4 / 2; margin: 0 auto 56px; width: min(100%, 520px); }
+  }
+  @media (max-width: 480px) {
+    .estojo { padding: 20px 18px 18px; box-shadow: 8px 10px 0 rgb(4 34 44 / 0.22); }
+    .acoes .btn { width: 100%; }
+  }
+</style>

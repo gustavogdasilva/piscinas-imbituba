@@ -1,0 +1,57 @@
+# Site da empresa de química da água
+
+Site de responsabilidade técnica e tratamento de água de piscinas em Imbituba e região.
+
+## Mudar nome, telefone, e-mail, cidades e currículos
+
+Tudo fica em um arquivo só: [`src/dados.ts`](src/dados.ts).
+
+1. Abra o arquivo no GitHub e clique no lápis (Edit this file).
+2. Mude o que está entre aspas. Exemplo: `whatsapp: '5548999990000'`.
+3. Quando o nome da empresa for definitivo, troque `nomeProvisorio: true` por `false`.
+4. Clique em **Commit changes**. A nova versão entra no ar em cerca de um minuto.
+
+O aviso "Prévia do site" no fim da página some sozinho quando o nome e o WhatsApp estiverem preenchidos. Enquanto ele aparece, o site pede ao Google para não ser listado.
+
+## Colocar as fotos da equipe
+
+1. Envie a foto para a pasta `src/fotos` (por exemplo, `giovani.jpg`).
+2. Em `src/dados.ts`, escreva o nome do arquivo em `foto`: `foto: 'giovani.jpg'`.
+
+Funciona melhor com foto em pé, do peito para cima, com pelo menos 400 × 480 pixels.
+
+## Páginas
+
+| Página | Para que serve |
+| --- | --- |
+| Início | Apresenta o serviço, a equipe e o contato |
+| `/norma/` | Checklist da norma de SC para síndicos e gestores |
+| `/ficha/` | Ficha mensal de controle da água, para imprimir |
+| `/placa/` | Placa de regras com cálculo de lotação, para imprimir |
+
+## Usar um domínio próprio
+
+1. Compre o domínio (por exemplo, no [registro.br](https://registro.br)).
+2. Em `src/dados.ts`, preencha `dominio: 'www.suaempresa.com.br'`.
+3. No GitHub, em **Settings > Pages > Custom domain**, escreva o mesmo endereço e siga as instruções de DNS.
+
+## Rodar no computador
+
+Precisa do [Node.js](https://nodejs.org) 22.23.4 ou mais novo.
+
+```
+npm install
+npm run dev
+```
+
+Depois abra o endereço que aparece no terminal. Para conferir a versão final: `npm run build` e `npm run preview`.
+
+## O que não colocar aqui
+
+Este repositório é público. Não envie propostas, contratos, CPF nem dados de clientes. PDFs e arquivos do Word já são ignorados pelo `.gitignore`.
+
+## Fontes
+
+- Resolução Normativa DIVS/SES/SUV nº 4, de 25/08/2022 (piscinas em Santa Catarina), conferida em 24/12/2026.
+- Malha municipal: IBGE.
+- Fontes tipográficas Asap e Nanum Pen Script (SIL Open Font License).

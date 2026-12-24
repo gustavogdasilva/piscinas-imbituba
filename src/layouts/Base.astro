@@ -1,0 +1,48 @@
+---
+import '../styles/global.css';
+import fonte from '@fontsource-variable/asap/files/asap-latin-wdth-normal.woff2?url';
+import { dados, emPrevia } from '../dados';
+import { url } from '../lib/url';
+import Cabecalho from '../components/Cabecalho.astro';
+import Rodape from '../components/Rodape.astro';
+import FaixaPrevia from '../components/FaixaPrevia.astro';
+
+interface Props { titulo: string; descricao: string; esquema?: object }
+const { titulo, descricao, esquema } = Astro.props;
+const canonica = new URL(Astro.url.pathname, Astro.site).href;
+const og = new URL(url('og.jpg'), Astro.site).href;
+---
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descricao} />
+    <link rel="canonical" href={canonica} />
+    {emPrevia && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#0a3a47" />
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={url('apple-touch-icon.png')} />
+    <link rel="preload" href={fonte} as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content={dados.nome} />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descricao} />
+    <meta property="og:url" content={canonica} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Água limpa de piscina vista de cima, com o texto: químicos responsáveis pela água da sua piscina" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {esquema && <script type="application/ld+json" set:html={JSON.stringify(esquema).replace(/</g, '\\u003c')} is:inline />}
+  </head>
+  <body>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+    <Cabecalho />
+    <main id="conteudo"><slot /></main>
+    <Rodape />
+    <FaixaPrevia />
+  </body>
+</html>

@@ -1,0 +1,10 @@
+---
+import { emPrevia, pendencias } from '../dados';
+const lista = new Intl.ListFormat('pt-BR', { type: 'conjunction' }).format(pendencias);
+---
+{emPrevia && (
+  <aside class="previa"><p><b>Prévia do site.</b> Falta preencher: {lista}. Este aviso some sozinho depois.</p></aside>
+)}
+<style>
+  .previa { position: relative; z-index: 5; background: #ffd9a8; color: #40210a; padding: 12px var(--margem); text-align: center; font-size: 15.5px; line-height: 1.4; }
+</style>

@@ -1,0 +1,65 @@
+---
+import { dados, linkWhats } from '../dados';
+import { url } from '../lib/url';
+const cidades = new Intl.ListFormat('pt-BR', { type: 'conjunction' }).format(dados.cidadesVizinhas);
+---
+
+<section class="faixa" id="duvidas" aria-labelledby="duvidas-t">
+  <div class="dentro">
+    <div class="lado">
+      <h2 id="duvidas-t">Perguntas de quem está contratando</h2>
+      <p class="intro">Ficou outra? <a class="elo" href={linkWhats('Olá! Tenho uma dúvida sobre a responsabilidade técnica de piscina.')}>Pergunte pelo WhatsApp</a>.</p>
+    </div>
+    <div class="lista">
+      <details open>
+        <summary>Já temos piscineiro. Vocês entram no lugar dele?</summary>
+        <p>Não. Ele continua na limpeza e nas medições do dia a dia. Nós orientamos, conferimos os registros e assinamos como responsáveis técnicos.</p>
+      </details>
+      <details>
+        <summary>E se não temos ninguém para cuidar da piscina todo dia?</summary>
+        <p>Conte isso no primeiro contato. A norma pede tratamento, limpeza e medição todos os dias, então essa pessoa precisa existir. Vemos com você o melhor formato antes de fechar a proposta.</p>
+      </details>
+      <details>
+        <summary>Quem compra os produtos e paga as análises?</summary>
+        <p>O contratante, direto com a loja e com o laboratório. Nós dizemos o que comprar, em que quantidade, e comparamos custo e resultado entre as opções.</p>
+      </details>
+      <details>
+        <summary>Quanto custa?</summary>
+        <p>É um honorário mensal. O valor depende do número de piscinas, do tamanho, do uso e de haver lago ou estação de tratamento no mesmo local. Você recebe a proposta por escrito, com tudo que está incluído.</p>
+      </details>
+      <details>
+        <summary>O responsável técnico precisa ser químico?</summary>
+        <p>A norma de SC pede um profissional habilitado pelo seu conselho de classe, sem dizer qual. O químico é um deles. <a href={url('norma/#quimico')}>Explicamos essa história com calma aqui</a>.</p>
+      </details>
+      <details>
+        <summary>Piscina de casa também precisa?</summary>
+        <p>Não. Piscina particular fica dispensada da norma. Se a água da sua dá trabalho, chame no WhatsApp e conte o que está acontecendo.</p>
+      </details>
+      <details>
+        <summary>Que cidades vocês atendem?</summary>
+        <p>{dados.cidadeBase}, {cidades}. Se a sua piscina fica perto daqui e a cidade não está na lista, pergunte.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<style>
+  .dentro { display: grid; grid-template-columns: minmax(0, 0.75fr) minmax(0, 1fr); gap: 32px clamp(40px, 7vw, 110px); }
+  .intro { color: var(--tinta); }
+  .lista { border-top: 3px solid var(--petroleo); }
+  details { border-bottom: 1px solid #08303b40; }
+  summary {
+    list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 20px;
+    padding: 19px 0; font-size: clamp(18px, 1.5vw, 20px); font-weight: 650; line-height: 1.3;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after {
+    content: ''; flex: none; width: 18px; height: 18px;
+    background: linear-gradient(var(--fenol) 0 0) center / 18px 3px no-repeat, linear-gradient(var(--fenol) 0 0) center / 3px 18px no-repeat;
+  }
+  details[open] summary::after { background-size: 18px 3px, 0 0; }
+  summary:hover { color: var(--agua-funda); }
+  details p { padding: 0 38px 22px 0; max-width: 40em; color: var(--tinta-2); }
+  details a { color: var(--tinta); font-weight: 600; }
+  @media (max-width: 860px) { .dentro { grid-template-columns: minmax(0, 1fr); } }
+</style>
