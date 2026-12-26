@@ -102,8 +102,6 @@ const endereco = new URL(url(), Astro.site).href.replace(/^https?:\/\//, '').rep
   <BotaoZap />
 </Base>
 
-<noscript><style>.so-js { display: none !important; }</style></noscript>
-
 <script>
   import { numero } from '../../lib/quimica';
   const form = document.querySelector<HTMLFormElement>('form')!;

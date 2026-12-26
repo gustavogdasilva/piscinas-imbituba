@@ -58,7 +58,7 @@ const eChamada = (nome: string) => Object.hasOwn(chamadasMar, nome);
     );
   })}
   {MAPA.municipios.filter((m) => atende.includes(m.nome) && !eChamada(m.nome)).map((m) => {
-    const cfg = interiores[m.nome] ?? { x: m.centro[0], y: m.centro[1] };
+    const cfg = Object.hasOwn(interiores, m.nome) ? interiores[m.nome] : { x: m.centro[0], y: m.centro[1] };
     return (
       <text class:list={['cidade', cfg.tam, { ativa: m.nome === dados.cidadeBase }]} data-rotulo={m.nome} aria-hidden="true" x={cfg.x} y={cfg.y}>
         {cfg.linhas
