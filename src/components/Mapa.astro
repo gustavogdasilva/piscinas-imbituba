@@ -6,19 +6,24 @@ const atende: string[] = [dados.cidadeBase, ...dados.cidadesVizinhas];
 // o mínimo que precisa aparecer: de Paulo Lopes até Criciúma e Balneário Rincão, mais a etiqueta de Imbituba. Mar e terra continuam além disso.
 const VB = { x: -395, y: -35, w: 775, h: 935 };
 const vinte = 20 / MAPA.kmPorUnidade;
-// ajustes para os nomes caírem limpos sobre cada município sem se sobreporem
-const desvio: Record<string, [number, number]> = {
-  Garopaba: [4, 10],
-  'Paulo Lopes': [8, 12],
-  Imaruí: [-4, -4],
-  Laguna: [-2, 14],
-  Tubarão: [-12, 8],
-  Jaguaruna: [4, 14],
-  Içara: [2, 8],
-  Criciúma: [-18, -16],
+
+interface Rotulo { dx?: number; dy?: number; linhas?: string[]; menor?: boolean }
+// ajustes para todos os municípios atendidos terem nome legível sem sobreposição
+const rotulos: Record<string, Rotulo> = {
+  'Paulo Lopes': { dx: 8, dy: 12 },
+  Garopaba: { dx: 4, dy: 10 },
+  Imaruí: { dx: -4, dy: -4 },
+  'Pescaria Brava': { dx: 2, dy: -4, linhas: ['Pescaria', 'Brava'], menor: true },
+  'Capivari de Baixo': { dx: 2, dy: -4, linhas: ['Capivari', 'de Baixo'], menor: true },
+  Tubarão: { dx: -22, dy: 12 },
+  Laguna: { dx: 8, dy: 20 },
+  Jaguaruna: { dx: 12, dy: 18 },
+  Sangão: { dx: -2, dy: 4, menor: true },
+  'Morro da Fumaça': { dx: -4, dy: -4, linhas: ['Morro da', 'Fumaça'], menor: true },
+  Içara: { dx: 2, dy: 8 },
+  Criciúma: { dx: -18, dy: -16 },
 };
-// municípios pequenos no miolo ficam destacados em branco, sem rótulo para não amontoar o mapa
-const semRotulo = new Set(['Pescaria Brava', 'Capivari de Baixo', 'Sangão', 'Morro da Fumaça', 'Balneário Rincão']);
+const chamadas = new Set([dados.cidadeBase, 'Balneário Rincão']);
 const base = MAPA.municipios.find((m) => m.nome === dados.cidadeBase)!;
 const rincao = MAPA.municipios.find((m) => m.nome === 'Balneário Rincão');
 ---
@@ -32,20 +37,34 @@ const rincao = MAPA.municipios.find((m) => m.nome === 'Balneário Rincão');
   {MAPA.municipios.map((m) => <path class="raso" d={m.d} />)}
   <!-- continente além dos municípios desenhados -->
   <path d="M-1400 -800H180L195 -140L200 -18L134 132L83 340L89 500L-61 673L-221 746L-354 895L-357 955L-700 1800H-1400Z" fill="#cfc9bb" />
-  {MAPA.municipios.map((m) => <path class:list={['terra', { atende: atende.includes(m.nome), base: m.nome === dados.cidadeBase }]} d={m.d} />)}
-  {MAPA.municipios.filter((m) => atende.includes(m.nome) && m !== base && !semRotulo.has(m.nome)).map((m) => {
-    const [dx, dy] = desvio[m.nome] ?? [0, 0];
-    return <text class="cidade" x={m.centro[0] + dx} y={m.centro[1] + dy}>{m.nome}</text>;
+  {MAPA.municipios.map((m) => {
+    const ok = atende.includes(m.nome);
+    const ativa = m.nome === dados.cidadeBase;
+    return <path class:list={['terra', { atende: ok, ativa }]} data-cidade={ok ? m.nome : undefined} d={m.d} />;
+  })}
+  {MAPA.municipios.filter((m) => atende.includes(m.nome) && !chamadas.has(m.nome)).map((m) => {
+    const cfg = rotulos[m.nome] ?? {};
+    const x = m.centro[0] + (cfg.dx ?? 0);
+    const y = m.centro[1] + (cfg.dy ?? 0);
+    return (
+      <text class:list={['cidade', { menor: cfg.menor }]} data-rotulo={m.nome} x={x} y={y}>
+        {cfg.linhas
+          ? cfg.linhas.map((l, i) => <tspan x={x} dy={i === 0 ? 0 : '1.08em'}>{l}</tspan>)
+          : m.nome}
+      </text>
+    );
   })}
   {rincao && atende.includes(rincao.nome) && (
-    <g class="costa" transform={`translate(${rincao.centro[0] + 12} ${rincao.centro[1] + 4})`}>
-      <path d="M0 0L42 12" /><circle r="4.5" />
-      <text x="50" y="18">Balneário Rincão</text>
+    <g class="chamada costa" data-rotulo={rincao.nome} transform={`translate(${rincao.centro[0] + 12} ${rincao.centro[1] + 4})`}>
+      <path d="M0 0L42 12" /><circle r="5" />
+      <rect x="42" y="-7" width="184" height="38" rx="7" />
+      <text x="52" y="19">Balneário Rincão</text>
     </g>
   )}
-  <g class="sede" transform={`translate(${base.centro[0] + 10} ${base.centro[1]})`}>
-    <path d="M0 0H60" /><circle r="7" />
-    <rect x="56" y="-23" width="140" height="46" rx="7" /><text x="126" y="9">{dados.cidadeBase}</text>
+  <g class="chamada sede ativa" data-rotulo={dados.cidadeBase} transform={`translate(${base.centro[0] + 10} ${base.centro[1]})`}>
+    <path d="M0 0H60" /><circle r="6" />
+    <rect x="56" y="-23" width="140" height="46" rx="7" />
+    <text x="126" y="9">{dados.cidadeBase}</text>
   </g>
   <g class="escala" transform="translate(190 850)"><path d={`M0 -10V0H${vinte.toFixed(1)}V-10`} /><text x={(vinte / 2).toFixed(1)} y="-14">20 km</text></g>
 </svg>
@@ -53,17 +72,30 @@ const rincao = MAPA.municipios.find((m) => m.nome === 'Balneário Rincão');
   .mapa { width: 100%; height: 100%; }
   .raso { fill: none; stroke: #a5e6ea; stroke-width: 20; stroke-linejoin: round; opacity: 0.55; }
   .terra { fill: #cfc9bb; stroke: #b5ae9d; stroke-width: 1.8; stroke-linejoin: round; }
-  .atende { fill: #fdfbf5; stroke: #0a3a47; stroke-width: 2.6; }
-  .atende.base { fill: var(--fenol); }
+  .atende { fill: #fdfbf5; stroke: #0a3a47; stroke-width: 2.6; cursor: pointer; transition: fill 0.15s; }
+  .atende:hover { fill: #d8f3f6; }
+  .atende.ativa { fill: var(--fenol); }
   text { font: 650 22px var(--fonte); fill: var(--tinta); text-anchor: middle; }
-  .cidade { paint-order: stroke; stroke: #fdfbf5; stroke-width: 6px; stroke-linejoin: round; }
-  .costa path { stroke: #06303b; stroke-width: 2; }
-  .costa circle { fill: #06303b; }
-  .costa text { text-anchor: start; font-size: 20px; fill: #06303b; }
-  .sede path { stroke: #fff; stroke-width: 3; }
-  .sede circle, .sede rect { fill: #fff; }
-  .sede text { font-size: 26px; font-weight: 750; fill: var(--fenol-forte); }
+  .cidade { pointer-events: none; paint-order: stroke; stroke: #fdfbf5; stroke-width: 6px; stroke-linejoin: round; transition: fill 0.15s, stroke 0.15s; }
+  .cidade.menor { font-size: 14.5px; font-weight: 700; stroke-width: 5px; }
+  .cidade.ativa { fill: #fff; stroke: var(--fenol-forte); }
+  .chamada { cursor: pointer; }
+  .chamada path { stroke: #06303b; stroke-width: 2.2; transition: stroke 0.15s; }
+  .chamada circle { fill: #06303b; transition: fill 0.15s; }
+  .chamada rect { fill: transparent; transition: fill 0.15s; }
+  .chamada text { fill: #06303b; font-size: 21px; font-weight: 700; transition: fill 0.15s; }
+  .costa text { text-anchor: start; font-size: 20px; }
+  .sede text { text-anchor: middle; font-size: 24px; }
+  .chamada.ativa path { stroke: #fff; stroke-width: 3; }
+  .chamada.ativa circle, .chamada.ativa rect { fill: #fff; }
+  .chamada.ativa text { fill: var(--fenol-forte); font-weight: 750; }
   .escala path { fill: none; stroke: #06303b; stroke-width: 3; }
   .escala text { font-size: 19px; font-weight: 600; fill: #06303b; }
-  @media (max-width: 960px) { text { font-size: 25px; } .costa text { font-size: 23px; } .sede text { font-size: 28px; } .escala text { font-size: 23px; } }
+  @media (max-width: 960px) {
+    text { font-size: 25px; }
+    .cidade.menor { font-size: 16.5px; }
+    .costa text { font-size: 22px; }
+    .sede text { font-size: 26px; }
+    .escala text { font-size: 23px; }
+  }
 </style>
