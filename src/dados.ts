@@ -87,6 +87,42 @@ export const dados = {
       ],
     },
   ],
+
+  /* ---------- LOCAIS ATENDIDOS (CARROSSEL) ---------- */
+  // Para colocar fotos reais: envie o arquivo para src/fotos/locais/
+  // e escreva o nome em `foto` (exemplo: 'hotel-mar.jpg').
+  locais: [
+    {
+      nome: 'Residencial em Imbituba',
+      tipo: 'Condomínio',
+      cidade: 'Imbituba',
+      foto: '',
+    },
+    {
+      nome: 'Pousada no litoral',
+      tipo: 'Hotel e pousada',
+      cidade: 'Garopaba',
+      foto: '',
+    },
+    {
+      nome: 'Clube recreativo',
+      tipo: 'Clube',
+      cidade: 'Laguna',
+      foto: '',
+    },
+    {
+      nome: 'Condomínio residencial',
+      tipo: 'Condomínio',
+      cidade: 'Tubarão',
+      foto: '',
+    },
+    {
+      nome: 'Academia de natação',
+      tipo: 'Academia',
+      cidade: 'Criciúma',
+      foto: '',
+    },
+  ],
 } as const;
 
 /* ============================================================

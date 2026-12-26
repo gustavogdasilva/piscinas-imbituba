@@ -1,60 +1,105 @@
 ---
+import { Image } from 'astro:assets';
 import { url } from '../lib/url';
+import imgCondominio from '../imagens/condominio.jpg';
+import imgHotel from '../imagens/hotel.jpg';
+import imgClube from '../imagens/clube.jpg';
+import imgAcademia from '../imagens/academia.jpg';
 
 const raias = [
   {
     lugar: 'condominio',
+    etiqueta: 'Uso residencial',
     nome: 'Condomínios e prédios',
-    texto: 'O síndico responde pela piscina e o zelador já tem trabalho de sobra. Treinamos quem mede, conferimos as fichas e assinamos. Se a assembleia ou a Vigilância perguntar, os registros estão prontos.',
+    foto: imgCondominio,
+    alt: 'Piscina de água cristalina na área de lazer de um condomínio residencial no litoral',
+    texto: 'Treinamos o zelador, conferimos as fichas e mantemos tudo em ordem para a assembleia e a Vigilância.',
+    pontos: ['Treinamento de quem opera no local', 'Laudos e registros sempre em dia'],
     elo: 'Proposta para condomínio',
   },
   {
     lugar: 'hotel',
+    etiqueta: 'Alta temporada',
     nome: 'Hotéis e pousadas',
-    texto: 'Na temporada a piscina lota e não pode fechar. Ajustamos o tratamento ao movimento e ensinamos a equipe a agir assim que a água muda, antes de o hóspede perceber.',
+    foto: imgHotel,
+    alt: 'Piscina cristalina de hotel e pousada com vista para o mar e espreguiçadeiras na borda',
+    texto: 'Ajustamos o tratamento ao movimento da temporada para a piscina seguir liberada sem o hóspede perceber.',
+    pontos: ['Rotina reforçada nos dias cheios', 'Correção rápida antes da água turvar'],
     elo: 'Proposta para hotel',
   },
   {
     lugar: 'clube',
+    etiqueta: 'Picos de movimento',
     nome: 'Clubes',
-    texto: 'Um domingo cheio pode gastar o cloro em poucas horas. Deixamos combinado quando medir de novo, quanto corrigir e quando fechar a piscina até a água voltar à faixa.',
+    foto: imgClube,
+    alt: 'Piscina ampla de clube recreativo ao ar livre com raias vermelhas e brancas flutuantes',
+    texto: 'Um domingo lotado consome o cloro em horas. Deixamos combinado quando medir de novo e quanto corrigir.',
+    pontos: ['Medição extra em domingos e feriados', 'Critério claro de correção e liberação'],
     elo: 'Proposta para clube',
   },
   {
     lugar: 'academia',
+    etiqueta: 'Água aquecida e coberta',
     nome: 'Academias e escolas',
-    texto: 'Água aquecida e aula o dia inteiro consomem cloro mais depressa. E cheiro forte de cloro em piscina coberta costuma ser sinal de água desajustada, não de água limpa.',
+    foto: imgAcademia,
+    alt: 'Piscina coberta e aquecida de academia de natação com raias e água límpida',
+    texto: 'Água quente e aulas o dia todo exigem equilíbrio fino — cheiro forte de cloro é sinal de desajuste.',
+    pontos: ['Controle constante para água aquecida', 'Menos irritação nos olhos e sem cheiro forte'],
     elo: 'Proposta para academia',
   },
 ];
 ---
 
 <section id="para-quem" aria-labelledby="raias-t">
+  <div class="corda topo" aria-hidden="true"></div>
   <div class="dentro">
-    <h2 id="raias-t">O que muda em cada lugar</h2>
-    <p class="intro">Movimento, temperatura e público mudam o tratamento. Por isso avaliamos cada lugar antes de sugerir qualquer mudança.</p>
-  </div>
-  <ul>
-    {raias.map((r) => (
-      <li>
-        <div class="dentro">
-          <h3>{r.nome}</h3>
-          <p>{r.texto}</p>
-          <a href={url('#contato')} data-lugar={r.lugar}>{r.elo}</a>
-        </div>
-      </li>
-    ))}
-  </ul>
-  <div class="dentro">
+    <div class="cabeca">
+      <h2 id="raias-t">O que muda em cada lugar</h2>
+      <p class="intro">Movimento, temperatura e público mudam o tratamento. Avaliamos a rotina de cada piscina antes de propor qualquer ajuste.</p>
+    </div>
+
+    <ul class="grade">
+      {raias.map((r) => (
+        <li>
+          <article class="cartao">
+            <div class="foto">
+              <Image
+                src={r.foto}
+                alt={r.alt}
+                widths={[480, 760]}
+                sizes="(max-width: 860px) 92vw, 580px"
+                loading="lazy"
+              />
+            </div>
+            <div class="corpo">
+              <p class="etiqueta">{r.etiqueta}</p>
+              <h3>{r.nome}</h3>
+              <p class="resumo">{r.texto}</p>
+              <ul class="pontos">
+                {r.pontos.map((p) => <li>{p}</li>)}
+              </ul>
+              <a class="acao" href={url('#contato')} data-lugar={r.lugar}>
+                <span>{r.elo}</span>
+                <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M4 10h12m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+            </div>
+          </article>
+        </li>
+      ))}
+    </ul>
+
     <p class="nota">
       Para hotéis, clubes, academias e escolas, o Conselho Federal de Química também pede um profissional da Química à
       frente do tratamento. <a href={url('norma/#quimico')}>Entenda a diferença</a>
     </p>
   </div>
+  <div class="corda fundo" aria-hidden="true"></div>
 </section>
 
 <script>
-  // O link de cada raia já deixa o tipo de lugar marcado no formulário de contato.
+  // O link de cada cartão já deixa o tipo de lugar marcado no formulário de contato.
   document.querySelector('#para-quem')!.addEventListener('click', (e) => {
     const lugar = (e.target as Element).closest<HTMLElement>('[data-lugar]')?.dataset.lugar;
     const opcao = lugar && document.querySelector<HTMLInputElement>(`#contato [name=lugar][value="${CSS.escape(lugar)}"]`);
@@ -66,29 +111,146 @@ const raias = [
 
 <style>
   section {
-    padding: clamp(52px, 6.5vw, 96px) 0 clamp(44px, 5vw, 76px); color: #fff;
-    background: repeating-linear-gradient(90deg, #ffffff12 0 1.500px, #0000 1.500px 40px), repeating-linear-gradient(#ffffff12 0 1.500px, #0000 1.500px 40px), #0a6780;
+    position: relative;
+    padding: clamp(64px, 7.5vw, 108px) var(--margem) clamp(56px, 6.5vw, 96px);
+    color: #fff;
+    background:
+      repeating-linear-gradient(90deg, #ffffff12 0 1.5px, #0000 1.5px 40px),
+      repeating-linear-gradient(#ffffff12 0 1.5px, #0000 1.5px 40px),
+      #0a6780;
   }
-  section > .dentro { padding-inline: var(--margem); max-width: calc(var(--coluna) + 2 * var(--margem)); }
-  .intro { color: #d5e6ea; }
-  ul { margin-top: clamp(30px, 3.6vw, 52px); }
-  li { position: relative; padding: clamp(28px, 2.8vw, 40px) var(--margem) clamp(26px, 2.6vw, 38px); }
-  /* corda da raia: flutuadores vermelhos e brancos num cabo */
-  li::before, li:last-child::after {
-    content: ''; position: absolute; left: 0; right: 0; height: 14px; translate: 0 -50%;
+  .corda {
+    position: absolute; left: 0; right: 0; height: 14px; translate: 0 -50%;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='136' height='14'%3E%3Cpath d='M0 7H136' stroke='%23d5e6ea' stroke-width='3'/%3E%3Cg fill='%23e4512b'%3E%3Crect x='3' width='28' height='14' rx='5'/%3E%3Crect x='37' width='28' height='14' rx='5'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Crect x='71' width='28' height='14' rx='5'/%3E%3Crect x='105' width='28' height='14' rx='5'/%3E%3C/g%3E%3C/svg%3E") 0 0 repeat-x;
-    filter: drop-shadow(0 7px 0 #04222c40);
+    filter: drop-shadow(0 6px 0 #04222c40);
   }
-  li::before { top: 0; }
-  li:last-child::after { top: 100%; }
-  li:nth-child(even)::before { background-position-x: 68px; }
-  li .dentro { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.5fr) auto; gap: 12px clamp(28px, 4vw, 64px); align-items: baseline; }
-  h3 { font-size: clamp(23px, 2.2vw, 30px); line-height: 1.12; }
-  li p { max-width: 40em; }
-  li a { min-width: 13.500em; padding: 6px 0; font-weight: 650; text-decoration-color: var(--fenol-claro); text-decoration-thickness: 2px; text-underline-offset: 5px; }
-  a:hover { text-decoration-color: #fff; }
-  .nota { margin-top: 40px; max-width: 46em; font-size: 16px; color: #d5e6ea; }
+  .corda.topo { top: 0; }
+  .corda.fundo { top: 100%; background-position-x: 68px; }
+
+  .intro { color: #d5e6ea; }
+
+  .grade {
+    margin-top: clamp(32px, 4vw, 52px);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(22px, 2.8vw, 34px);
+  }
+  .cartao {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 18px;
+    background: #fff;
+    color: var(--tinta);
+    border: 2px solid var(--petroleo);
+    box-shadow: 10px 12px 0 rgb(4 34 44 / 0.28);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .cartao:hover {
+    transform: translateY(-3px);
+    box-shadow: 12px 15px 0 rgb(4 34 44 / 0.34);
+  }
+  .foto {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: #c5edf0;
+    border-bottom: 2px solid var(--petroleo);
+  }
+  .foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.45s ease;
+  }
+  .cartao:hover .foto img { transform: scale(1.03); }
+
+  .corpo {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(20px, 2.4vw, 28px);
+  }
+  .etiqueta {
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--agua-funda);
+  }
+  h3 {
+    margin-top: 6px;
+    font-size: clamp(23px, 2.1vw, 28px);
+    line-height: 1.12;
+  }
+  .resumo {
+    margin-top: 10px;
+    color: var(--tinta-2);
+    line-height: 1.48;
+  }
+  .pontos {
+    margin-top: 16px;
+    display: grid;
+    gap: 8px;
+  }
+  .pontos li {
+    position: relative;
+    padding-left: 20px;
+    font-size: 15.5px;
+    font-weight: 550;
+    line-height: 1.35;
+    color: var(--tinta);
+  }
+  .pontos li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.44em;
+    width: 9px;
+    height: 9px;
+    border-radius: 2.5px;
+    background: var(--agua);
+  }
+
+  .acao {
+    margin-top: auto;
+    padding-top: 22px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--fenol);
+    text-decoration: none;
+  }
+  .acao span {
+    text-decoration: underline;
+    text-decoration-color: #cf3d1d66;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+    transition: text-decoration-color 0.15s;
+  }
+  .acao svg { transition: transform 0.18s ease; }
+  .acao:hover { color: var(--fenol-forte); }
+  .acao:hover span { text-decoration-color: var(--fenol-forte); }
+  .acao:hover svg { transform: translateX(4px); }
+
+  .nota {
+    margin-top: clamp(32px, 4vw, 46px);
+    max-width: 48em;
+    font-size: 16px;
+    color: #d5e6ea;
+  }
   .nota a { color: #fff; font-weight: 600; }
-  :focus-visible { outline-color: #fff; }
-  @media (max-width: 960px) { li .dentro { grid-template-columns: minmax(0, 1fr); } li { padding-block: 34px 26px; } }
+  .nota a:focus-visible { outline-color: #fff; }
+
+  @media (max-width: 860px) {
+    .grade { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+    .cartao { box-shadow: 7px 9px 0 rgb(4 34 44 / 0.28); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cartao, .foto img, .acao svg { transition: none; }
+    .cartao:hover, .cartao:hover .foto img, .acao:hover svg { transform: none; }
+  }
 </style>

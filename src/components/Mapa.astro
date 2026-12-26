@@ -3,29 +3,34 @@ import { MAPA } from '../lib/mapa';
 import { dados } from '../dados';
 
 const atende: string[] = [dados.cidadeBase, ...dados.cidadesVizinhas];
-// o mínimo que precisa aparecer: de Paulo Lopes até Criciúma e Balneário Rincão, mais a etiqueta de Imbituba. Mar e terra continuam além disso.
-const VB = { x: -395, y: -35, w: 775, h: 935 };
+// o mínimo que precisa aparecer: de Paulo Lopes até Criciúma e Balneário Rincão, mais as etiquetas no mar. Mar e terra continuam além disso.
+const VB = { x: -395, y: -35, w: 805, h: 935 };
 const vinte = 20 / MAPA.kmPorUnidade;
 
-interface Rotulo { dx?: number; dy?: number; linhas?: string[]; menor?: boolean }
-// ajustes para todos os municípios atendidos terem nome legível sem sobreposição
-const rotulos: Record<string, Rotulo> = {
-  'Paulo Lopes': { dx: 8, dy: 12 },
-  Garopaba: { dx: 4, dy: 10 },
-  Imaruí: { dx: -4, dy: -4 },
-  'Pescaria Brava': { dx: 2, dy: -4, linhas: ['Pescaria', 'Brava'], menor: true },
-  'Capivari de Baixo': { dx: 2, dy: -4, linhas: ['Capivari', 'de Baixo'], menor: true },
-  Tubarão: { dx: -22, dy: 12 },
-  Laguna: { dx: 8, dy: 20 },
-  Jaguaruna: { dx: 12, dy: 18 },
-  Sangão: { dx: -2, dy: 4, menor: true },
-  'Morro da Fumaça': { dx: -4, dy: -4, linhas: ['Morro da', 'Fumaça'], menor: true },
-  Içara: { dx: 2, dy: 8 },
-  Criciúma: { dx: -18, dy: -16 },
+interface RotuloInterior { x: number; y: number; linhas?: string[]; tam?: 'm' | 'p' | 'pp' }
+// posições calculadas pelo maior trecho interno de cada município, sem vazar das divisas
+const interiores: Record<string, RotuloInterior> = {
+  'Paulo Lopes': { x: 156, y: 108 },
+  Imaruí: { x: 80, y: 368 },
+  'Pescaria Brava': { x: 50, y: 468, linhas: ['Pescaria', 'Brava'], tam: 'p' },
+  'Capivari de Baixo': { x: 9, y: 513, linhas: ['Capivari', 'de Baixo'], tam: 'pp' },
+  Tubarão: { x: -70, y: 550 },
+  Sangão: { x: -119, y: 678, tam: 'p' },
+  'Morro da Fumaça': { x: -199, y: 651, linhas: ['Morro da', 'Fumaça'], tam: 'p' },
+  Içara: { x: -216, y: 738 },
+  Criciúma: { x: -292, y: 682 },
 };
-const chamadas = new Set([dados.cidadeBase, 'Balneário Rincão']);
-const base = MAPA.municipios.find((m) => m.nome === dados.cidadeBase)!;
-const rincao = MAPA.municipios.find((m) => m.nome === 'Balneário Rincão');
+
+interface ChamadaMar { ax: number; ay: number; lx: number; ly: number; w: number }
+// cidades litorâneas: ponto dentro do município + linha apontando para a etiqueta limpa no mar
+const chamadasMar: Record<string, ChamadaMar> = {
+  Garopaba: { ax: 212, ay: 194, lx: 64, ly: 0, w: 122 },
+  Imbituba: { ax: 184, ay: 311, lx: 64, ly: 0, w: 124 },
+  Laguna: { ax: 106, ay: 540, lx: 78, ly: 0, w: 108 },
+  Jaguaruna: { ax: -24, ay: 676, lx: 66, ly: 24, w: 128 },
+  'Balneário Rincão': { ax: -192, ay: 809, lx: 56, ly: 20, w: 184 },
+};
+const eChamada = (nome: string) => Object.hasOwn(chamadasMar, nome);
 ---
 <svg class="mapa" viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`} preserveAspectRatio="xMidYMid meet" role="group" aria-label={`Mapa do litoral sul de Santa Catarina com as cidades atendidas: ${atende.join(', ')}`}>
   <defs>
@@ -52,31 +57,29 @@ const rincao = MAPA.municipios.find((m) => m.nome === 'Balneário Rincão');
       />
     );
   })}
-  {MAPA.municipios.filter((m) => atende.includes(m.nome) && !chamadas.has(m.nome)).map((m) => {
-    const cfg = rotulos[m.nome] ?? {};
-    const x = m.centro[0] + (cfg.dx ?? 0);
-    const y = m.centro[1] + (cfg.dy ?? 0);
+  {MAPA.municipios.filter((m) => atende.includes(m.nome) && !eChamada(m.nome)).map((m) => {
+    const cfg = interiores[m.nome] ?? { x: m.centro[0], y: m.centro[1] };
     return (
-      <text class:list={['cidade', { menor: cfg.menor }]} data-rotulo={m.nome} aria-hidden="true" x={x} y={y}>
+      <text class:list={['cidade', cfg.tam, { ativa: m.nome === dados.cidadeBase }]} data-rotulo={m.nome} aria-hidden="true" x={cfg.x} y={cfg.y}>
         {cfg.linhas
-          ? cfg.linhas.map((l, i) => <tspan x={x} dy={i === 0 ? 0 : '1.08em'}>{l}</tspan>)
+          ? cfg.linhas.map((l, i) => <tspan x={cfg.x} dy={i === 0 ? 0 : '1.08em'}>{l}</tspan>)
           : m.nome}
       </text>
     );
   })}
-  {rincao && atende.includes(rincao.nome) && (
-    <g class="chamada costa" data-rotulo={rincao.nome} aria-hidden="true" transform={`translate(${rincao.centro[0] + 12} ${rincao.centro[1] + 4})`}>
-      <path d="M0 0L42 12" /><circle r="5" />
-      <rect x="42" y="-7" width="184" height="38" rx="7" />
-      <text x="52" y="19">Balneário Rincão</text>
-    </g>
-  )}
-  <g class="chamada sede ativa" data-rotulo={dados.cidadeBase} aria-hidden="true" transform={`translate(${base.centro[0] + 10} ${base.centro[1]})`}>
-    <path d="M0 0H60" /><circle r="6" />
-    <rect x="56" y="-23" width="140" height="46" rx="7" />
-    <text x="126" y="9">{dados.cidadeBase}</text>
-  </g>
-  <g class="escala" transform="translate(190 850)"><path d={`M0 -10V0H${vinte.toFixed(1)}V-10`} /><text x={(vinte / 2).toFixed(1)} y="-14">20 km</text></g>
+  {MAPA.municipios.filter((m) => atende.includes(m.nome) && eChamada(m.nome)).map((m) => {
+    const c = chamadasMar[m.nome];
+    const ativa = m.nome === dados.cidadeBase;
+    return (
+      <g class:list={['chamada', { ativa }]} data-rotulo={m.nome} aria-hidden="true" transform={`translate(${c.ax} ${c.ay})`}>
+        <path d={`M0 0L${c.lx} ${c.ly}`} />
+        <circle r="5.5" />
+        <rect x={c.lx - 4} y={c.ly - 19} width={c.w} height="38" rx="7" />
+        <text x={c.lx - 4 + c.w / 2} y={c.ly + 7}>{m.nome}</text>
+      </g>
+    );
+  })}
+  <g class="escala" transform="translate(225 860)"><path d={`M0 -10V0H${vinte.toFixed(1)}V-10`} /><text x={(vinte / 2).toFixed(1)} y="-14">20 km</text></g>
 </svg>
 <style>
   .mapa { width: 100%; height: 100%; }
@@ -87,28 +90,30 @@ const rincao = MAPA.municipios.find((m) => m.nome === 'Balneário Rincão');
   .atende:focus-visible { outline: none; fill: #d8f3f6; stroke: var(--fenol-forte); stroke-width: 5; }
   .atende.ativa { fill: var(--fenol); }
   .atende.ativa:focus-visible { fill: var(--fenol); stroke: #fff; stroke-width: 5; }
-  text { font: 650 22px var(--fonte); fill: var(--tinta); text-anchor: middle; }
-  .cidade { pointer-events: none; paint-order: stroke; stroke: #fdfbf5; stroke-width: 6px; stroke-linejoin: round; transition: fill 0.15s, stroke 0.15s; }
-  .cidade.menor { font-size: 14.5px; font-weight: 700; stroke-width: 5px; }
+
+  text { font: 650 18.5px var(--fonte); fill: var(--tinta); text-anchor: middle; }
+  .cidade { pointer-events: none; paint-order: stroke; stroke: #fdfbf5; stroke-width: 4.5px; stroke-linejoin: round; transition: fill 0.15s, stroke 0.15s; }
+  .cidade.p { font-size: 13px; font-weight: 700; font-stretch: 86%; stroke-width: 3.5px; }
+  .cidade.pp { font-size: 9.5px; font-weight: 700; font-stretch: 75%; stroke-width: 2.5px; }
   .cidade.ativa { fill: #fff; stroke: var(--fenol-forte); }
+
   .chamada { cursor: pointer; }
   .chamada path { stroke: #06303b; stroke-width: 2.2; transition: stroke 0.15s; }
   .chamada circle { fill: #06303b; transition: fill 0.15s; }
-  .chamada rect { fill: rgb(253 251 245 / 0.88); stroke: #06303b40; stroke-width: 1.5; transition: fill 0.15s, stroke 0.15s; }
+  .chamada rect { fill: rgb(253 251 245 / 0.92); stroke: #06303b48; stroke-width: 1.5; transition: fill 0.15s, stroke 0.15s; }
   .chamada:hover rect { fill: #d8f3f6; }
-  .chamada text { fill: #06303b; font-size: 21px; font-weight: 700; transition: fill 0.15s; }
-  .costa text { text-anchor: start; font-size: 20px; }
-  .sede text { text-anchor: middle; font-size: 24px; }
+  .chamada text { fill: #06303b; font-size: 20px; font-weight: 700; transition: fill 0.15s; }
   .chamada.ativa path { stroke: #fff; stroke-width: 3; }
   .chamada.ativa circle, .chamada.ativa rect { fill: #fff; stroke: none; }
   .chamada.ativa text { fill: var(--fenol-forte); font-weight: 750; }
+
   .escala path { fill: none; stroke: #06303b; stroke-width: 3; }
   .escala text { font-size: 19px; font-weight: 600; fill: #06303b; }
   @media (max-width: 960px) {
-    text { font-size: 25px; }
-    .cidade.menor { font-size: 18.5px; stroke-width: 5.5px; }
-    .costa text { font-size: 22px; }
-    .sede text { font-size: 26px; }
-    .escala text { font-size: 23px; }
+    text { font-size: 20px; }
+    .cidade.p { font-size: 14px; }
+    .cidade.pp { font-size: 10px; }
+    .chamada text { font-size: 21px; }
+    .escala text { font-size: 22px; }
   }
 </style>

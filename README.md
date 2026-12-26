@@ -20,6 +20,11 @@ O aviso "Prévia do site" no fim da página some sozinho quando o nome e o Whats
 
 Funciona melhor com foto em pé, do peito para cima, com pelo menos 400 × 480 pixels.
 
+## Colocar as fotos das piscinas atendidas (carrossel)
+
+1. Envie a foto para a pasta `src/fotos/locais` (por exemplo, `condominio-sol.jpg`). Prefira fotos deitadas (proporção 4:3) e sem metadados EXIF de localização.
+2. Em `src/dados.ts`, edite a lista `locais` com `nome`, `tipo`, `cidade` e o nome do arquivo em `foto`.
+
 ## Páginas
 
 | Página | Para que serve |
