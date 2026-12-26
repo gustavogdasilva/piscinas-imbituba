@@ -34,6 +34,7 @@ const endereco = new URL(url(), Astro.site).href.replace(/^https?:\/\//, '').rep
             <label><span>Parte mais rasa (m)</span><input name="raso" inputmode="decimal" value="1,20" maxlength="5" /></label>
             <label><span>Parte mais funda (m)</span><input name="fundo" inputmode="decimal" value="1,40" maxlength="5" /></label>
           </div>
+          <p class="erro" role="alert" hidden></p>
           <fieldset>
             <legend>O piso em volta da piscina ocupa</legend>
             <label class="op"><input type="radio" name="piso" value="0" checked /> menos espaço que a água, ou não sei</label>
@@ -48,7 +49,6 @@ const endereco = new URL(url(), Astro.site).href.replace(/^https?:\/\//, '').rep
             <legend>Regras do seu regulamento <small>(não vêm da norma)</small></legend>
             {extras.map(([id, , curto, marcado]) => <label class="op"><input type="checkbox" name="extra" value={id} checked={marcado} /> {curto}</label>)}
           </fieldset>
-          <p class="erro" role="alert" hidden></p>
           <button class="btn" type="submit">Imprimir ou salvar em PDF</button>
           <p class="dica">Para fazer em A3, escolha esse papel na impressora. Vale plastificar.</p>
         </form>
@@ -114,23 +114,36 @@ const endereco = new URL(url(), Astro.site).href.replace(/^https?:\/\//, '').rep
   const lerNum = (t: string) => { const v = Number(t.trim().replace(',', '.')); return Number.isFinite(v) && v > 0 ? v : 0; };
   const metros = (v: number) => `${v.toFixed(2).replace('.', ',')} m`;
 
+  const marcarInvalido = (nome: string, invalido: boolean) => {
+    const campo = form.elements.namedItem(nome) as HTMLInputElement | null;
+    if (campo) campo.setAttribute('aria-invalid', String(invalido));
+  };
+
   const montar = () => {
     const d = new FormData(form);
     const v = (n: string) => String(d.get(n) ?? '');
-    const area = lerNum(v('area')) || lerNum(v('comp')) * lerNum(v('larg'));
+    const areaDireta = lerNum(v('area'));
+    const area = areaDireta || lerNum(v('comp')) * lerNum(v('larg'));
     const raso = lerNum(v('raso')), fundo = lerNum(v('fundo')) || raso;
-    const porPessoa = TABELA[+v('piso')][Math.max(raso, fundo) > 1.5 ? 1 : 0];
+    const porPessoa = (TABELA[+v('piso')] ?? TABELA[0])[Math.max(raso, fundo) > 1.5 ? 1 : 0];
     const lot = Math.floor(area / porPessoa + 1e-9);
+    const erroArea = !area || area > 5000;
+    const erroProf = !fundo || fundo > 6 || raso > 6;
     const problema = !area ? 'Preencha o comprimento e a largura, ou a área da água.'
       : !fundo ? 'Preencha a profundidade.'
       : area > 5000 ? 'Confira as medidas: a área passou de 5.000 m².'
       : fundo > 6 || raso > 6 ? 'Confira a profundidade. Ela deve estar em metros, como 1,40.' : '';
+    marcarInvalido('comp', erroArea && !v('area').trim());
+    marcarInvalido('larg', erroArea && !v('area').trim());
+    marcarInvalido('area', erroArea && Boolean(v('area').trim()));
+    marcarInvalido('raso', raso > 6 || (!fundo && !raso));
+    marcarInvalido('fundo', fundo > 6 || (!fundo && !raso));
     erro.textContent = problema; erro.hidden = !problema;
     folha.toggleAttribute('data-falta', Boolean(problema));
     $('[data-lot]').textContent = problema ? '?' : String(lot);
     $('[data-regra]').textContent = `1 para cada ${numero(porPessoa)} m² de água`;
     const [a, b] = [raso || fundo, fundo].sort((x, y) => x - y);
-    $('[data-prof]').textContent = !fundo ? '' : a === b ? metros(a) : `de ${metros(a)} a ${metros(b)}`;
+    $('[data-prof]').textContent = erroProf ? '?' : a === b ? metros(a) : `de ${metros(a)} a ${metros(b)}`;
     $('[data-local]').textContent = v('local').trim();
     $('[data-hora]').textContent = v('hora').trim();
     $('[data-caixa-hora]').hidden = !v('hora').trim();
@@ -152,6 +165,7 @@ const endereco = new URL(url(), Astro.site).href.replace(/^https?:\/\//, '').rep
   .dois { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   .dois label { display: grid; gap: 6px; font-weight: 600; font-size: 16.500px; line-height: 1.3; }
   input:not([type='radio'], [type='checkbox']) { width: 100%; min-width: 0; min-height: 50px; padding: 8px 14px; border: 2px solid #0a3a4780; border-radius: 9px; background: #fff; font-weight: 500; font-size: 18px; }
+  input[aria-invalid='true'] { border-color: #b3260c; background: #fff6f2; }
   input::placeholder { color: #5f7a83; }
   .linhinha { display: inline; }
   .linhinha input { display: inline-block; width: 6em !important; min-height: 40px !important; padding: 4px 10px !important; margin-left: 4px; }

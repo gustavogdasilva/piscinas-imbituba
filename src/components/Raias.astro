@@ -57,7 +57,7 @@ const raias = [
   // O link de cada raia já deixa o tipo de lugar marcado no formulário de contato.
   document.querySelector('#para-quem')!.addEventListener('click', (e) => {
     const lugar = (e.target as Element).closest<HTMLElement>('[data-lugar]')?.dataset.lugar;
-    const opcao = lugar && document.querySelector<HTMLInputElement>(`#contato [name=lugar][value=${lugar}]`);
+    const opcao = lugar && document.querySelector<HTMLInputElement>(`#contato [name=lugar][value="${CSS.escape(lugar)}"]`);
     if (!opcao) return;
     opcao.checked = true;
     opcao.dispatchEvent(new Event('input', { bubbles: true }));

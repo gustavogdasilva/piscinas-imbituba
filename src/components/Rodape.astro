@@ -1,5 +1,5 @@
 ---
-import { dados, linkWhats, MENSAGEM_PADRAO, whatsFormatado } from '../dados';
+import { dados, emailContato, instagramUsuario, linkWhats, MENSAGEM_PADRAO, whatsFormatado } from '../dados';
 import { url } from '../lib/url';
 import Marca from './Marca.astro';
 const ano = new Date().getFullYear();
@@ -26,8 +26,8 @@ const ano = new Date().getFullYear();
     <div>
       <h2>Contato</h2>
       <a href={linkWhats(MENSAGEM_PADRAO)}>WhatsApp{whatsFormatado() && ` ${whatsFormatado()}`}</a>
-      {dados.email && <a href={`mailto:${dados.email}`}>{dados.email}</a>}
-      {dados.instagram && <a href={`https://www.instagram.com/${dados.instagram}/`}>@{dados.instagram} no Instagram</a>}
+      {emailContato && <a href={`mailto:${emailContato}`}>{emailContato}</a>}
+      {instagramUsuario && <a href={`https://www.instagram.com/${encodeURIComponent(instagramUsuario)}/`}>@{instagramUsuario} no Instagram</a>}
       <p>{dados.cidadeBase}, Santa Catarina</p>
     </div>
   </div>

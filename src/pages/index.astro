@@ -10,7 +10,7 @@ import Norma from '../components/Norma.astro';
 import Duvidas from '../components/Duvidas.astro';
 import Contato from '../components/Contato.astro';
 import BotaoZap from '../components/BotaoZap.astro';
-import { dados, regiao } from '../dados';
+import { dados, emailContato, instagramUsuario, regiao, whatsappNumero } from '../dados';
 
 const endereco = new URL(import.meta.env.BASE_URL, Astro.site).href;
 const cidades = [dados.cidadeBase, ...dados.cidadesVizinhas];
@@ -23,9 +23,9 @@ const esquema = {
   description: `Responsabilidade técnica e tratamento de água de piscinas coletivas em ${regiao}, Santa Catarina.`,
   areaServed: cidades.map((c) => ({ '@type': 'City', name: c, containedInPlace: { '@type': 'State', name: 'Santa Catarina' } })),
   address: { '@type': 'PostalAddress', addressLocality: dados.cidadeBase, addressRegion: dados.uf, addressCountry: 'BR' },
-  ...(dados.whatsapp && { telephone: `+${dados.whatsapp}` }),
-  ...(dados.email && { email: dados.email }),
-  ...(dados.instagram && { sameAs: [`https://www.instagram.com/${dados.instagram}/`] }),
+  ...(whatsappNumero && { telephone: `+${whatsappNumero}` }),
+  ...(emailContato && { email: emailContato }),
+  ...(instagramUsuario && { sameAs: [`https://www.instagram.com/${encodeURIComponent(instagramUsuario)}/`] }),
   employee: dados.equipe.map((m) => ({ '@type': 'Person', name: m.nome, jobTitle: m.titulo, identifier: `${m.registro}, XIII Região` })),
   makesOffer: ['Responsabilidade técnica de piscinas coletivas', 'Controle químico e microbiológico da água de piscinas', 'Acompanhamento de lagos ornamentais', 'Gestão operacional de estações de tratamento de efluentes']
     .map((name) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name } })),

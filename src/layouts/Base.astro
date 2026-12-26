@@ -11,6 +11,8 @@ interface Props { titulo: string; descricao: string; esquema?: object }
 const { titulo, descricao, esquema } = Astro.props;
 const canonica = new URL(Astro.url.pathname, Astro.site).href;
 const og = new URL(url('og.jpg'), Astro.site).href;
+const ESCAPE_JSON: Record<string, string> = { '<': '\\u003c', '>': '\\u003e', '&': '\\u0026', '\u2028': '\\u2028', '\u2029': '\\u2029' };
+const jsonSeguro = (v: object) => JSON.stringify(v).replace(/[<>&\u2028\u2029]/g, (c) => ESCAPE_JSON[c]);
 ---
 <!doctype html>
 <html lang="pt-BR">
@@ -21,6 +23,7 @@ const og = new URL(url('og.jpg'), Astro.site).href;
     <meta name="description" content={descricao} />
     <link rel="canonical" href={canonica} />
     {emPrevia && <meta name="robots" content="noindex" />}
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="theme-color" content="#0a3a47" />
     <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={url('apple-touch-icon.png')} />
@@ -36,7 +39,7 @@ const og = new URL(url('og.jpg'), Astro.site).href;
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Água limpa de piscina vista de cima, com o texto: químicos responsáveis pela água da sua piscina" />
     <meta name="twitter:card" content="summary_large_image" />
-    {esquema && <script type="application/ld+json" set:html={JSON.stringify(esquema).replace(/</g, '\\u003c')} is:inline />}
+    {esquema && <script type="application/ld+json" set:html={jsonSeguro(esquema)} is:inline />}
   </head>
   <body>
     <a class="pular" href="#conteudo">Pular para o conteúdo</a>
