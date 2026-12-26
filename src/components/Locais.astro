@@ -1,0 +1,292 @@
+---
+import { Image } from 'astro:assets';
+import { dados, emPrevia } from '../dados';
+
+const fotos = import.meta.glob<{ default: ImageMetadata }>('../fotos/locais/*.{jpg,jpeg,png,webp}', { eager: true });
+const foto = (nome: string) => (nome ? fotos[`../fotos/locais/${nome}`]?.default : undefined);
+
+// Mostra todos os locais com foto; enquanto o site está em prévia, mostra os espaços prontos para receber as fotos reais.
+const itens = dados.locais
+  .map((l) => ({ ...l, imagem: foto(l.foto) }))
+  .filter((l) => l.imagem || emPrevia);
+---
+
+{itens.length > 0 && (
+  <section class="faixa" id="locais" aria-labelledby="locais-t">
+    <div class="dentro">
+      <div class="topo">
+        <div>
+          <h2 id="locais-t">Onde já cuidamos da água</h2>
+          <p class="intro">
+            Condomínios, hotéis, pousadas, clubes e academias que já contam com nosso acompanhamento técnico na região.
+          </p>
+        </div>
+        <div class="controles" aria-label="Navegar pelo carrossel">
+          <button type="button" class="seta" data-dir="-1" aria-label="Local anterior" disabled>
+            <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+              <path d="M13.5 5.5 8 11l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <button type="button" class="seta" data-dir="1" aria-label="Próximo local">
+            <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+              <path d="M8.5 5.5 14 11l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <ul class="trilho" tabindex="0" role="region" aria-label="Carrossel de piscinas atendidas">
+        {itens.map((item, i) => (
+          <li class="slide">
+            <article class="cartao">
+              <div class:list={['midia', { vaga: !item.imagem }]}>
+                {item.imagem ? (
+                  <Image
+                    src={item.imagem}
+                    alt={`Piscina de ${item.nome}, em ${item.cidade}`}
+                    widths={[420, 720]}
+                    sizes="(max-width: 640px) 84vw, (max-width: 1020px) 46vw, 390px"
+                    loading="lazy"
+                  />
+                ) : (
+                  <div class="molde" aria-hidden="true">
+                    <svg viewBox="0 0 320 240">
+                      <defs>
+                        <pattern id={`az-${i}`} width="24" height="24" patternUnits="userSpaceOnUse">
+                          <path d="M24 0H0V24" fill="none" stroke="#fff" stroke-width="1.2" opacity="0.35" />
+                        </pattern>
+                      </defs>
+                      <rect width="320" height="240" fill="#bce8ee" />
+                      <rect width="320" height="240" fill={`url(#az-${i})`} />
+                      <path d="M0 156Q80 142 160 156T320 156V240H0Z" fill="#0b7f98" opacity="0.24" />
+                      <path d="M0 176Q80 162 160 176T320 176V240H0Z" fill="#0a5f78" opacity="0.22" />
+                      <rect x="92" y="72" width="136" height="84" rx="10" fill="#fff" fill-opacity="0.88" stroke="#0a3a47" stroke-width="2.2" />
+                      <circle cx="132" cy="102" r="10" fill="#35c0d2" />
+                      <path d="M106 142l32-28 24 20 18-14 34 22Z" fill="#0b7f98" opacity="0.75" />
+                    </svg>
+                    <span>Foto do local aqui</span>
+                  </div>
+                )}
+              </div>
+              <div class="legenda">
+                <p class="meta"><span>{item.tipo}</span> · <span>{item.cidade}</span></p>
+                <h3>{item.nome}</h3>
+              </div>
+            </article>
+          </li>
+        ))}
+      </ul>
+
+      <div class="rodape-carrossel">
+        <div class="pontos" role="tablist" aria-label="Escolher local no carrossel">
+          {itens.map((item, i) => (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={i === 0 ? 'true' : 'false'}
+              aria-label={`Ver ${item.nome}`}
+              data-ir={i}
+            ></button>
+          ))}
+        </div>
+        <p class="dica-arrastar">Arraste para o lado ou use as setas para ver mais</p>
+      </div>
+    </div>
+  </section>
+)}
+
+<script>
+  const secao = document.querySelector<HTMLElement>('#locais');
+  if (secao) {
+    const trilho = secao.querySelector<HTMLUListElement>('.trilho')!;
+    const slides = [...secao.querySelectorAll<HTMLLIElement>('.slide')];
+    const ant = secao.querySelector<HTMLButtonElement>('[data-dir="-1"]')!;
+    const prox = secao.querySelector<HTMLButtonElement>('[data-dir="1"]')!;
+    const pontos = [...secao.querySelectorAll<HTMLButtonElement>('[data-ir]')];
+    const semAnimacao = matchMedia('(prefers-reduced-motion: reduce)');
+
+    const passo = () => {
+      if (slides.length < 2) return trilho.clientWidth * 0.85;
+      return slides[1].offsetLeft - slides[0].offsetLeft;
+    };
+
+    const atualizar = () => {
+      const maxScroll = Math.max(0, trilho.scrollWidth - trilho.clientWidth);
+      ant.disabled = trilho.scrollLeft <= 4;
+      prox.disabled = trilho.scrollLeft >= maxScroll - 4;
+      const p = passo() || 1;
+      const indice = Math.min(slides.length - 1, Math.max(0, Math.round(trilho.scrollLeft / p)));
+      pontos.forEach((b, i) => b.setAttribute('aria-selected', String(i === indice)));
+    };
+
+    const mover = (dir: number) => {
+      trilho.scrollBy({ left: dir * passo(), behavior: semAnimacao.matches ? 'auto' : 'smooth' });
+    };
+
+    ant.addEventListener('click', () => mover(-1));
+    prox.addEventListener('click', () => mover(1));
+    pontos.forEach((b) => {
+      b.addEventListener('click', () => {
+        const i = Number(b.dataset.ir ?? 0);
+        const alvo = slides[i];
+        if (!alvo) return;
+        trilho.scrollTo({ left: alvo.offsetLeft - slides[0].offsetLeft, behavior: semAnimacao.matches ? 'auto' : 'smooth' });
+      });
+    });
+
+    trilho.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); mover(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); mover(-1); }
+    });
+
+    let timer = 0;
+    trilho.addEventListener('scroll', () => {
+      cancelAnimationFrame(timer);
+      timer = requestAnimationFrame(atualizar);
+    }, { passive: true });
+    addEventListener('resize', atualizar, { passive: true });
+    atualizar();
+  }
+</script>
+
+<style>
+  section { background: #f4f1ea; }
+  .topo {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px 40px;
+  }
+  .controles {
+    display: flex;
+    gap: 10px;
+    flex: none;
+  }
+  .seta {
+    width: 50px;
+    height: 50px;
+    display: grid;
+    place-items: center;
+    border: 2px solid var(--petroleo);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--petroleo);
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, opacity 0.15s;
+  }
+  .seta:hover:not(:disabled) { background: var(--petroleo); color: #fff; }
+  .seta:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .trilho {
+    margin-top: clamp(28px, 3.6vw, 44px);
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 48px) / 3);
+    gap: 24px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 4px 4px 16px;
+    margin-inline: -4px;
+    scrollbar-width: none;
+  }
+  .trilho::-webkit-scrollbar { display: none; }
+  .slide { scroll-snap-align: start; min-width: 0; }
+
+  .cartao {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #fff;
+    border: 2px solid #0a3a472e;
+    box-shadow: 7px 9px 0 rgb(4 34 44 / 0.1);
+  }
+  .midia {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--agua-clara);
+  }
+  .midia img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .molde {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+  .molde svg {
+    width: 100%;
+    height: 100%;
+  }
+  .molde span {
+    position: absolute;
+    left: 50%;
+    bottom: 14px;
+    translate: -50% 0;
+    padding: 5px 12px;
+    border-radius: 99px;
+    background: rgb(255 255 255 / 0.92);
+    border: 1.5px solid #0a3a4740;
+    font-size: 13.5px;
+    font-weight: 650;
+    color: var(--petroleo);
+    white-space: nowrap;
+  }
+  .legenda {
+    padding: 18px 20px 20px;
+  }
+  .meta {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--agua-funda);
+  }
+  h3 {
+    margin-top: 4px;
+    font-size: 21px;
+    line-height: 1.2;
+  }
+
+  .rodape-carrossel {
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .pontos {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pontos button {
+    width: 12px;
+    height: 12px;
+    padding: 0;
+    border: 0;
+    border-radius: 99px;
+    background: #0a3a4738;
+    cursor: pointer;
+    transition: width 0.2s ease, background-color 0.2s ease;
+  }
+  .pontos button[aria-selected='true'] {
+    width: 30px;
+    background: var(--fenol);
+  }
+  .dica-arrastar {
+    font-size: 14.5px;
+    color: var(--tinta-2);
+  }
+
+  @media (max-width: 1020px) {
+    .trilho { grid-auto-columns: calc((100% - 20px) / 2); gap: 20px; }
+  }
+  @media (max-width: 640px) {
+    .topo { flex-direction: column; align-items: flex-start; gap: 18px; }
+    .trilho { grid-auto-columns: 84%; gap: 16px; }
+    .rodape-carrossel { flex-direction: column; align-items: flex-start; gap: 10px; }
+  }
+</style>
