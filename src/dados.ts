@@ -31,7 +31,11 @@ export const dados = {
 
   cidadeBase: 'Imbituba',
   uf: 'SC',
-  cidadesVizinhas: ['Garopaba', 'Laguna', 'Imaruí', 'Paulo Lopes'],
+  cidadesVizinhas: [
+    'Garopaba', 'Laguna', 'Tubarão', 'Criciúma',
+    'Paulo Lopes', 'Imaruí', 'Pescaria Brava', 'Capivari de Baixo',
+    'Jaguaruna', 'Sangão', 'Morro da Fumaça', 'Içara', 'Balneário Rincão',
+  ],
 
   /* ---------- EQUIPE ---------- */
 
