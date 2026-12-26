@@ -9,8 +9,8 @@ const colonias: [number, number, number, 'e' | 'c'][] = [
   [13, 31, 3.4, 'c'], [38, 38, 3.6, 'c'], [-43, -23, 3.2, 'c'], [19, 50, 3, 'c'], [-35, 38, 3.6, 'c'], [51, 13, 3, 'c'],
 ];
 const amostras = [
-  { n: 1, ok: true, titulo: 'Dentro da norma', texto: 'Nenhuma colônia' },
-  { n: 2, ok: false, titulo: 'Fora da norma', texto: 'Coliformes e <i lang="la">E. coli</i>' },
+  { n: 1, ok: true, titulo: 'Dentro da norma' },
+  { n: 2, ok: false, titulo: 'Fora da norma' },
 ];
 const ajuda = linkWhats('Olá! Vim pelo site. Não encontrei o resultado da análise microbiológica da minha piscina e quero conversar sobre isso.');
 ---
@@ -56,7 +56,7 @@ const ajuda = linkWhats('Olá! Vim pelo site. Não encontrei o resultado da aná
 
       <p class="passo">No laboratório, a diferença aparece</p>
       <div class="par">
-        {amostras.map(({ n, ok, titulo, texto }) => (
+        {amostras.map(({ n, ok, titulo }) => (
           <div class:list={['laudo', { ruim: !ok }]}>
             <svg viewBox="0 0 224 224" aria-hidden="true">
               <defs>
@@ -75,7 +75,10 @@ const ajuda = linkWhats('Olá! Vim pelo site. Não encontrei o resultado da aná
               <path d="M30 88A83 83 0 0 1 76 34M86 30.500A83 83 0 0 1 96 28.200" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity="0.92" />
               <text class="mao menor"><textPath href={`#arco-${n}`} startOffset="50%" text-anchor="middle">piscina {n}, 24 h a 35 °C</textPath></text>
             </svg>
-            <p><strong>{titulo}</strong> <span set:html={texto} /></p>
+            <p>
+              <strong>{titulo}</strong>{' '}
+              <span>{ok ? 'Nenhuma colônia' : <>Coliformes e <i lang="la">E. coli</i></>}</span>
+            </p>
           </div>
         ))}
       </div>

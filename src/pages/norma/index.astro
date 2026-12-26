@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import IconeZap from '../../components/IconeZap.astro';
-import { dados, linkWhats, regiao } from '../../dados';
+import { dados, linkWhats, regiao, whatsappNumero } from '../../dados';
 import { CHECKLIST, mensagemDoChecklist } from '../../lib/checklist';
 import { url } from '../../lib/url';
 
@@ -62,7 +62,7 @@ const esquema = {
     </div>
   </section>
 
-  <section id="checklist" aria-labelledby="checklist-t" data-numero={dados.whatsapp}>
+  <section id="checklist" aria-labelledby="checklist-t" data-numero={whatsappNumero}>
     <div class="folha">
       <h2 id="checklist-t">Confira a sua piscina</h2>
       <fieldset class="tipo so-js">
@@ -229,7 +229,14 @@ const esquema = {
   const itens = new Map<string, Item>(CHECKLIST.flatMap((g) => g.itens.map((i) => [i.id, i] as const)));
   const agua = $<SVGGElement>('[data-agua]');
 
-  const ler = () => { try { return JSON.parse(localStorage.getItem(CHAVE) ?? '{}'); } catch { return {}; } };
+  const ler = (): Record<string, unknown> => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(CHAVE) ?? 'null');
+      return typeof raw === 'object' && raw !== null && !Array.isArray(raw) ? raw : {};
+    } catch {
+      return {};
+    }
+  };
   const gravar = (d: object) => { try { localStorage.setItem(CHAVE, JSON.stringify(d)); } catch { /* sem armazenamento */ } };
 
   const atualizar = () => {

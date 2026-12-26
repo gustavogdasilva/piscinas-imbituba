@@ -17,7 +17,10 @@ const itens = [
     <Marca />
     <details>
       <summary>Menu</summary>
-      <nav aria-label="Menu">{itens.map(([t, h]) => <a href={h}>{t}</a>)}</nav>
+      <nav aria-label="Menu">
+        {itens.map(([t, h]) => <a href={h}>{t}</a>)}
+        <a class="zap" href={linkWhats(MENSAGEM_PADRAO)}><IconeZap tamanho={20} /> WhatsApp</a>
+      </nav>
     </details>
     <nav class="largo" aria-label="Principal">{itens.map(([t, h]) => <a href={h}>{t}</a>)}</nav>
     <a class="btn" href={linkWhats(MENSAGEM_PADRAO)}><IconeZap tamanho={20} /> WhatsApp</a>
@@ -53,5 +56,10 @@ const itens = [
     }
     details nav a { display: block; padding: 13px 14px; border-radius: 8px; font-size: 18px; font-weight: 600; text-decoration: none; }
     details nav a:hover { background: var(--agua-clara); }
+    details nav .zap {
+      margin-top: 6px; display: flex; align-items: center; justify-content: center; gap: 0.5em;
+      background: var(--fenol); color: #fff;
+    }
+    details nav .zap:hover { background: var(--fenol-forte); }
   }
 </style>

@@ -50,7 +50,10 @@ const dias = Array.from({ length: 31 }, (_, i) => i + 1);
                 <div>{finalidades.map((f, i) => <label class="op"><input type="checkbox" name="fim" value={i} /> {f}</label>)}</div>
               </fieldset>
             </div>
-            <p class="dica">Esses dados ficam só neste aparelho, para você não digitar de novo no mês que vem. <button type="button" data-apagar>Apagar tudo</button></p>
+            <div class="salvar">
+              <label class="op"><input type="checkbox" name="lembrar" /> Lembrar dados neste aparelho</label>
+              <p class="dica">Não marque em computador compartilhado. <button type="button" data-apagar>Apagar tudo</button></p>
+            </div>
           </details>
           <button class="btn" type="submit">Imprimir ou salvar em PDF</button>
         </form>
@@ -102,6 +105,7 @@ const dias = Array.from({ length: 31 }, (_, i) => i + 1);
   const SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
   const mes = form.elements.namedItem('mes') as HTMLSelectElement;
   const ano = form.elements.namedItem('ano') as HTMLInputElement;
+  const lembrar = form.elements.namedItem('lembrar') as HTMLInputElement;
   const campos = [...form.querySelectorAll<HTMLInputElement>('.campos input:not([name=fim])')];
   const fins = [...form.querySelectorAll<HTMLInputElement>('[name=fim]')];
   const caixas = [...folha.querySelectorAll<HTMLElement>('.fim u')];
@@ -120,12 +124,16 @@ const dias = Array.from({ length: 31 }, (_, i) => i + 1);
       tr.querySelector('span')!.textContent = d > ultimo ? '' : SEMANA[semana];
     });
     for (const c of campos) {
-      const alvo = folha.querySelector<HTMLElement>(`[data-v="${c.name}"]`);
+      const alvo = folha.querySelector<HTMLElement>(`[data-v="${CSS.escape(c.name)}"]`);
       if (alvo) alvo.textContent = c.value.trim();
     }
     fins.forEach((f, i) => { caixas[i].textContent = f.checked ? 'X' : ''; });
   };
   const gravar = () => {
+    if (!lembrar.checked) {
+      try { localStorage.removeItem(CHAVE); } catch { /* sem armazenamento */ }
+      return;
+    }
     const d = { campos: Object.fromEntries(campos.filter((c) => c.value.trim()).map((c) => [c.name, c.value.trim()])), fins: fins.filter((f) => f.checked).map((f) => f.value) };
     try { localStorage.setItem(CHAVE, JSON.stringify(d)); } catch { /* sem armazenamento */ }
   };
@@ -134,10 +142,16 @@ const dias = Array.from({ length: 31 }, (_, i) => i + 1);
   mes.value = String(hoje.getMonth());
   ano.value = String(hoje.getFullYear());
   try {
-    const d = JSON.parse(localStorage.getItem(CHAVE) ?? '{}');
-    campos.forEach((c) => { if (typeof d.campos?.[c.name] === 'string') c.value = d.campos[c.name]; });
-    fins.forEach((f) => { f.checked = Array.isArray(d.fins) && d.fins.includes(f.value); });
-    if (Object.keys(d.campos ?? {}).length) form.querySelector('details')!.open = true;
+    const raw = JSON.parse(localStorage.getItem(CHAVE) ?? 'null');
+    if (typeof raw === 'object' && raw !== null && !Array.isArray(raw)) {
+      const salvos = typeof raw.campos === 'object' && raw.campos !== null && !Array.isArray(raw.campos) ? raw.campos : {};
+      campos.forEach((c) => { if (Object.hasOwn(salvos, c.name) && typeof salvos[c.name] === 'string') c.value = salvos[c.name]; });
+      fins.forEach((f) => { f.checked = Array.isArray(raw.fins) && raw.fins.includes(f.value); });
+      if (Object.keys(salvos).length || (Array.isArray(raw.fins) && raw.fins.length)) {
+        lembrar.checked = true;
+        form.querySelector('details')!.open = true;
+      }
+    }
   } catch { /* começa em branco */ }
 
   form.addEventListener('input', () => { montar(); gravar(); });
@@ -145,6 +159,7 @@ const dias = Array.from({ length: 31 }, (_, i) => i + 1);
   form.querySelector('[data-apagar]')!.addEventListener('click', () => {
     campos.forEach((c) => { c.value = ''; });
     fins.forEach((f) => { f.checked = false; });
+    lembrar.checked = false;
     try { localStorage.removeItem(CHAVE); } catch { /* nada a apagar */ }
     montar();
   });
@@ -170,7 +185,8 @@ const dias = Array.from({ length: 31 }, (_, i) => i + 1);
   fieldset div { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
   .op { display: flex; gap: 10px; align-items: center; min-height: 42px; cursor: pointer; line-height: 1.3; }
   .op input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--agua); }
-  .dica { margin: 14px 18px 0; font-size: 16px; color: var(--tinta-2); line-height: 1.5; }
+  .salvar { margin: 14px 18px 0; padding-top: 12px; border-top: 1px solid var(--linha); display: grid; gap: 4px; }
+  .dica { margin: 0; font-size: 16px; color: var(--tinta-2); line-height: 1.5; }
   .dica button { padding: 4px 0; border: 0; background: none; font-weight: 600; color: var(--tinta); text-decoration: underline; cursor: pointer; }
   form .btn { justify-self: start; }
   .dicas { margin-top: 32px; display: grid; gap: 12px; }

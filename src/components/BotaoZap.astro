@@ -3,7 +3,7 @@
 import { linkWhats, MENSAGEM_PADRAO } from '../dados';
 import IconeZap from './IconeZap.astro';
 ---
-<a class="btn fixo" href={linkWhats(MENSAGEM_PADRAO)} hidden><IconeZap /> Pedir proposta</a>
+<a class="btn fixo" href={linkWhats(MENSAGEM_PADRAO)} aria-label="Pedir proposta no WhatsApp" hidden><IconeZap /> Pedir proposta</a>
 <script>
   const botao = document.querySelector<HTMLAnchorElement>('.fixo')!;
   const visiveis = new Set<Element>();

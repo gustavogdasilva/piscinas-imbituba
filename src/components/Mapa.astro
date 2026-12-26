@@ -27,7 +27,7 @@ const chamadas = new Set([dados.cidadeBase, 'Balneário Rincão']);
 const base = MAPA.municipios.find((m) => m.nome === dados.cidadeBase)!;
 const rincao = MAPA.municipios.find((m) => m.nome === 'Balneário Rincão');
 ---
-<svg class="mapa" viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label={`Mapa do litoral sul de Santa Catarina com as cidades atendidas: ${atende.join(', ')}`}>
+<svg class="mapa" viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`} preserveAspectRatio="xMidYMid meet" role="group" aria-label={`Mapa do litoral sul de Santa Catarina com as cidades atendidas: ${atende.join(', ')}`}>
   <defs>
     <linearGradient id="mar" x1="0" y1="0" x2="1" y2="0.25"><stop offset="0.35" stop-color="#35b8ca" /><stop offset="1" stop-color="#0b7f98" /></linearGradient>
     <pattern id="onda" width="64" height="36" patternUnits="userSpaceOnUse"><path d="M4 12q7-7 14 0t14 0M36 30q7-7 14 0t14 0" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity="0.38" /></pattern>
@@ -40,14 +40,24 @@ const rincao = MAPA.municipios.find((m) => m.nome === 'Balneário Rincão');
   {MAPA.municipios.map((m) => {
     const ok = atende.includes(m.nome);
     const ativa = m.nome === dados.cidadeBase;
-    return <path class:list={['terra', { atende: ok, ativa }]} data-cidade={ok ? m.nome : undefined} d={m.d} />;
+    return (
+      <path
+        class:list={['terra', { atende: ok, ativa }]}
+        data-cidade={ok ? m.nome : undefined}
+        tabindex={ok ? 0 : undefined}
+        role={ok ? 'button' : undefined}
+        aria-label={ok ? `Selecionar ${m.nome}` : undefined}
+        aria-pressed={ok ? String(ativa) : undefined}
+        d={m.d}
+      />
+    );
   })}
   {MAPA.municipios.filter((m) => atende.includes(m.nome) && !chamadas.has(m.nome)).map((m) => {
     const cfg = rotulos[m.nome] ?? {};
     const x = m.centro[0] + (cfg.dx ?? 0);
     const y = m.centro[1] + (cfg.dy ?? 0);
     return (
-      <text class:list={['cidade', { menor: cfg.menor }]} data-rotulo={m.nome} x={x} y={y}>
+      <text class:list={['cidade', { menor: cfg.menor }]} data-rotulo={m.nome} aria-hidden="true" x={x} y={y}>
         {cfg.linhas
           ? cfg.linhas.map((l, i) => <tspan x={x} dy={i === 0 ? 0 : '1.08em'}>{l}</tspan>)
           : m.nome}
@@ -55,13 +65,13 @@ const rincao = MAPA.municipios.find((m) => m.nome === 'Balneário Rincão');
     );
   })}
   {rincao && atende.includes(rincao.nome) && (
-    <g class="chamada costa" data-rotulo={rincao.nome} transform={`translate(${rincao.centro[0] + 12} ${rincao.centro[1] + 4})`}>
+    <g class="chamada costa" data-rotulo={rincao.nome} aria-hidden="true" transform={`translate(${rincao.centro[0] + 12} ${rincao.centro[1] + 4})`}>
       <path d="M0 0L42 12" /><circle r="5" />
       <rect x="42" y="-7" width="184" height="38" rx="7" />
       <text x="52" y="19">Balneário Rincão</text>
     </g>
   )}
-  <g class="chamada sede ativa" data-rotulo={dados.cidadeBase} transform={`translate(${base.centro[0] + 10} ${base.centro[1]})`}>
+  <g class="chamada sede ativa" data-rotulo={dados.cidadeBase} aria-hidden="true" transform={`translate(${base.centro[0] + 10} ${base.centro[1]})`}>
     <path d="M0 0H60" /><circle r="6" />
     <rect x="56" y="-23" width="140" height="46" rx="7" />
     <text x="126" y="9">{dados.cidadeBase}</text>
@@ -74,7 +84,9 @@ const rincao = MAPA.municipios.find((m) => m.nome === 'Balneário Rincão');
   .terra { fill: #cfc9bb; stroke: #b5ae9d; stroke-width: 1.8; stroke-linejoin: round; }
   .atende { fill: #fdfbf5; stroke: #0a3a47; stroke-width: 2.6; cursor: pointer; transition: fill 0.15s; }
   .atende:hover { fill: #d8f3f6; }
+  .atende:focus-visible { outline: none; fill: #d8f3f6; stroke: var(--fenol-forte); stroke-width: 5; }
   .atende.ativa { fill: var(--fenol); }
+  .atende.ativa:focus-visible { fill: var(--fenol); stroke: #fff; stroke-width: 5; }
   text { font: 650 22px var(--fonte); fill: var(--tinta); text-anchor: middle; }
   .cidade { pointer-events: none; paint-order: stroke; stroke: #fdfbf5; stroke-width: 6px; stroke-linejoin: round; transition: fill 0.15s, stroke 0.15s; }
   .cidade.menor { font-size: 14.5px; font-weight: 700; stroke-width: 5px; }
@@ -82,18 +94,19 @@ const rincao = MAPA.municipios.find((m) => m.nome === 'Balneário Rincão');
   .chamada { cursor: pointer; }
   .chamada path { stroke: #06303b; stroke-width: 2.2; transition: stroke 0.15s; }
   .chamada circle { fill: #06303b; transition: fill 0.15s; }
-  .chamada rect { fill: transparent; transition: fill 0.15s; }
+  .chamada rect { fill: rgb(253 251 245 / 0.88); stroke: #06303b40; stroke-width: 1.5; transition: fill 0.15s, stroke 0.15s; }
+  .chamada:hover rect { fill: #d8f3f6; }
   .chamada text { fill: #06303b; font-size: 21px; font-weight: 700; transition: fill 0.15s; }
   .costa text { text-anchor: start; font-size: 20px; }
   .sede text { text-anchor: middle; font-size: 24px; }
   .chamada.ativa path { stroke: #fff; stroke-width: 3; }
-  .chamada.ativa circle, .chamada.ativa rect { fill: #fff; }
+  .chamada.ativa circle, .chamada.ativa rect { fill: #fff; stroke: none; }
   .chamada.ativa text { fill: var(--fenol-forte); font-weight: 750; }
   .escala path { fill: none; stroke: #06303b; stroke-width: 3; }
   .escala text { font-size: 19px; font-weight: 600; fill: #06303b; }
   @media (max-width: 960px) {
     text { font-size: 25px; }
-    .cidade.menor { font-size: 16.5px; }
+    .cidade.menor { font-size: 18.5px; stroke-width: 5.5px; }
     .costa text { font-size: 22px; }
     .sede text { font-size: 26px; }
     .escala text { font-size: 23px; }

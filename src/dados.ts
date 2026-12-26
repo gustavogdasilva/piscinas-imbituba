@@ -93,10 +93,14 @@ export const dados = {
  *  Daqui para baixo é automático. Não precisa mexer.
  * ============================================================ */
 
+export const whatsappNumero = dados.whatsapp.replace(/\D/g, '');
+export const emailContato = dados.email.trim();
+export const instagramUsuario = dados.instagram.trim().replace(/^@+/, '');
+
 /** O que ainda falta para o site poder ser divulgado. */
 export const pendencias: string[] = [
   ...(dados.nomeProvisorio ? ['nome da empresa'] : []),
-  ...(dados.whatsapp ? [] : ['número de WhatsApp']),
+  ...(whatsappNumero ? [] : ['número de WhatsApp']),
 ];
 
 export const emPrevia = pendencias.length > 0;
@@ -105,12 +109,12 @@ export const regiao = `${dados.cidadeBase} e região`;
 
 /** Link do WhatsApp com a mensagem pronta. Sem número, o WhatsApp pede para escolher o contato. */
 export function linkWhats(mensagem: string): string {
-  return `https://wa.me/${dados.whatsapp}?text=${encodeURIComponent(mensagem)}`;
+  return `https://wa.me/${whatsappNumero}?text=${encodeURIComponent(mensagem)}`;
 }
 
 /** 5548999990000 -> (48) 99999-0000 */
 export function whatsFormatado(): string {
-  const n = dados.whatsapp.replace(/^55/, '');
+  const n = whatsappNumero.replace(/^55/, '');
   if (n.length < 10) return '';
   return `(${n.slice(0, 2)}) ${n.slice(2, -4)}-${n.slice(-4)}`;
 }
