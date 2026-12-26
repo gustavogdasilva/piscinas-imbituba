@@ -180,6 +180,7 @@ export async function iniciarAgua(canvas: HTMLCanvasElement): Promise<Agua | nul
     const [a, b] = [compilar(RAIOS_V, RAIOS_F), compilar(PISO_V, PISO_F)];
     raios = await terminar(a);
     piso = await terminar(b);
+    if (gl.isContextLost()) return null;
   } catch (e) {
     console.warn('Água em WebGL indisponível, usando a versão simples.', e);
     return null;
@@ -196,11 +197,12 @@ export async function iniciarAgua(canvas: HTMLCanvasElement): Promise<Agua | nul
   let escala = Math.min(devicePixelRatio || 1, 1.5);
   let largura = 0, altura = 0, porMetro = 150;
   let alvo = { turbidez: 0, algas: 0 }, atual = { turbidez: 0, algas: 0 };
-  let visivel = true, quadro = 0, antes = 0, tempo = 11.2;
+  let visivel = true, perdido = false, quadro = 0, antes = 0, tempo = 11.2;
   const gotas = new Float32Array(18).fill(-1);
   let proxima = 0;
 
   const medir = () => {
+    if (perdido) return;
     const r = canvas.getBoundingClientRect();
     if (!r.width || !r.height) return;
     largura = r.width; altura = r.height;
@@ -246,7 +248,7 @@ export async function iniciarAgua(canvas: HTMLCanvasElement): Promise<Agua | nul
   };
 
   const desenhar = () => {
-    if (!largura) return;
+    if (!largura || perdido) return;
     gl.useProgram(raios.p);
     gl.uniform1f(raios.u('uT'), tempo);
     gl.uniform3fv(raios.u('uGota'), gotas);
@@ -287,6 +289,7 @@ export async function iniciarAgua(canvas: HTMLCanvasElement): Promise<Agua | nul
 
   const passo = (agora: number) => {
     quadro = 0;
+    if (perdido) return;
     const dt = Math.min(0.05, (agora - antes) / 1000 || 0.016);
     antes = agora;
     tempo += dt;
@@ -299,22 +302,33 @@ export async function iniciarAgua(canvas: HTMLCanvasElement): Promise<Agua | nul
     rodar();
   };
   const rodar = () => {
-    if (!quadro && visivel && !document.hidden && !parado.matches) quadro = requestAnimationFrame(passo);
+    if (!quadro && !perdido && visivel && !document.hidden && !parado.matches) quadro = requestAnimationFrame(passo);
   };
   const quadroUnico = () => {
+    if (perdido) return;
     atual = { ...alvo };
     desenhar();
   };
 
-  new ResizeObserver(() => {
+  const obsTam = new ResizeObserver(() => {
     const r = canvas.getBoundingClientRect();
     if (Math.abs(r.width - largura) < 0.5 && Math.abs(r.height - altura) < 0.5) return; // o primeiro aviso vem sem mudança
     medir();
     if (parado.matches) quadroUnico(); else desenhar();
-  }).observe(canvas);
-  new IntersectionObserver(([e]) => { visivel = e.isIntersecting; antes = performance.now(); rodar(); }).observe(canvas);
+  });
+  obsTam.observe(canvas);
+  const obsVis = new IntersectionObserver(([e]) => { visivel = e.isIntersecting; antes = performance.now(); rodar(); });
+  obsVis.observe(canvas);
   document.addEventListener('visibilitychange', () => { antes = performance.now(); rodar(); });
   parado.addEventListener('change', () => (parado.matches ? quadroUnico() : rodar()));
+  canvas.addEventListener('webglcontextlost', () => {
+    perdido = true;
+    cancelAnimationFrame(quadro);
+    quadro = 0;
+    obsTam.disconnect();
+    obsVis.disconnect();
+    canvas.classList.remove('pronta');
+  });
 
   medir();
   desenhar();
@@ -326,7 +340,7 @@ export async function iniciarAgua(canvas: HTMLCanvasElement): Promise<Agua | nul
       if (parado.matches) quadroUnico();
     },
     gota(x, y) {
-      if (parado.matches) return;
+      if (parado.matches || perdido) return;
       gotas.set([x / porMetro, y / porMetro, 0], proxima * 3);
       proxima = (proxima + 1) % 6;
     },

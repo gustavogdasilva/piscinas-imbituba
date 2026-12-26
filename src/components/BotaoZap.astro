@@ -8,12 +8,14 @@ import IconeZap from './IconeZap.astro';
   const botao = document.querySelector<HTMLAnchorElement>('.fixo')!;
   const visiveis = new Set<Element>();
   const alvos = [...document.querySelectorAll('.heroi .acoes, #contato, footer, [data-sem-botao]')];
+  const atualizar = () => { botao.hidden = visiveis.size > 0 || scrollY < 300; };
   const ver = new IntersectionObserver((lista) => {
     for (const e of lista) e.isIntersecting ? visiveis.add(e.target) : visiveis.delete(e.target);
-    botao.hidden = visiveis.size > 0 || scrollY < 300;
+    atualizar();
   });
   alvos.forEach((a) => ver.observe(a));
-  if (!alvos.length) botao.hidden = false;
+  addEventListener('scroll', atualizar, { passive: true });
+  atualizar();
 </script>
 <style>
   .fixo { display: none; }
