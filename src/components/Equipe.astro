@@ -5,7 +5,8 @@ const INICIO = 2000;
 const ATUAL = new Date().getFullYear();
 const FIM = ATUAL + 1;
 const p = (ano: number) => (((ano - INICIO) / (FIM - INICIO)) * 100).toFixed(2) + '%';
-const marcos = [2000, 2005, 2010, 2015, 2020, 2025];
+const passo = ((5 / (FIM - INICIO)) * 100).toFixed(3) + '%';
+const marcos = Array.from({ length: Math.floor((ATUAL - INICIO) / 5) + 1 }, (_, i) => INICIO + i * 5);
 const fotos = import.meta.glob<{ default: ImageMetadata }>('../fotos/*.{jpg,jpeg,png,webp}', { eager: true });
 const foto = (nome: string) => (nome ? fotos[`../fotos/${nome}`]?.default : undefined);
 import { Image } from 'astro:assets';
@@ -20,7 +21,7 @@ import { Image } from 'astro:assets';
       <a href="https://www.crqsc.gov.br/">CRQ-SC</a>.
     </p>
 
-    <div class="quadro">
+    <div class="quadro" style={`--passo:${passo}`}>
       {dados.equipe.map((m) => {
         const f = foto(m.foto);
         return (
@@ -72,7 +73,7 @@ import { Image } from 'astro:assets';
   li b { font-weight: 650; }
   li span { display: block; font-size: 16px; color: var(--tinta-2); }
   .resumo p { max-width: 34em; font-size: clamp(19px, 1.65vw, 22px); line-height: 1.42; text-wrap: balance; }
-  .linha { position: relative; height: 38px; margin-top: 9px; background: repeating-linear-gradient(90deg, #08303b24 0 1.5px, #0000 1.5px 18.519%); }
+  .linha { position: relative; height: 38px; margin-top: 9px; background: repeating-linear-gradient(90deg, #08303b24 0 1.5px, #0000 1.5px var(--passo)); }
   .linha i {
     position: absolute; inset-block: 0; padding-left: 12px; display: flex; align-items: center; border-radius: 6px;
     background: linear-gradient(90deg, #0b7f98, #0a6a83); color: #fff; font-style: normal; font-weight: 650; font-size: 16px; white-space: nowrap;

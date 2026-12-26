@@ -128,8 +128,8 @@ const esquema = {
         <figure class="temps">
           <figcaption>Temperatura recomendada para cada uso</figcaption>
           <ul>
-            {temperaturas.map(([nome, a, b]) => (
-              <li><span>{nome}</span><div><i style={`left:${pct(a)}%;width:${(+pct(b) - +pct(a)).toFixed(2)}%`}></i><b style={`left:${pct(b)}%`}>{a} a {b} °C</b></div></li>
+            {temperaturas.map(([nome, a, b], i) => (
+              <li><span>{nome}</span><div><i style={`left:${pct(a)}%;width:${(+pct(b) - +pct(a)).toFixed(2)}%`}></i><b style={`left:${pct(i === temperaturas.length - 1 ? a : b)}%`}>{a} a {b} °C</b></div></li>
             ))}
           </ul>
           <p>Art. 9º, § 5º. Acima de 38 °C, a norma recomenda acompanhamento médico.</p>
@@ -335,7 +335,7 @@ const esquema = {
   .temps li div { position: relative; height: 22px; background: linear-gradient(#08303b1f 0 0) center / 100% 2px no-repeat; }
   .temps i { position: absolute; inset-block: 2px; border-radius: 4px; background: linear-gradient(90deg, #1fa5bd, var(--agua)); }
   .temps b { position: absolute; top: 50%; translate: 8px -50%; font-size: 15px; font-weight: 650; white-space: nowrap; background: #fff; padding-right: 6px; line-height: 1; }
-  .temps li:last-child b { translate: calc(-100% - 46px) -50%; padding: 0 6px; }
+  .temps li:last-child b { translate: calc(-100% - 8px) -50%; padding: 0 6px; }
   .temps p { margin-top: 16px; font-size: 15px; line-height: 1.45; color: var(--tinta-2); }
 
   .clara { background: #f4f1ea; }
