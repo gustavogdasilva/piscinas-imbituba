@@ -62,20 +62,38 @@ const grupos = [
 
 <script>
   import { montarMensagem } from '../lib/mensagem';
-  const form = document.querySelector<HTMLFormElement>('#contato form')!;
-  const previa = document.querySelector<HTMLElement>('[data-previa]')!;
-  const enviar = document.querySelector<HTMLAnchorElement>('[data-enviar]')!;
+  const secao = document.querySelector<HTMLElement>('#contato')!;
+  const form = secao.querySelector<HTMLFormElement>('form')!;
+  const selectCidade = form.elements.namedItem('cidade') as HTMLSelectElement;
+  const previa = secao.querySelector<HTMLElement>('[data-previa]')!;
+  const enviar = secao.querySelector<HTMLAnchorElement>('[data-enviar]')!;
+  const cidadesMapa = [...secao.querySelectorAll<SVGElement>('[data-cidade]')];
+  const rotulosMapa = [...secao.querySelectorAll<SVGElement>('[data-rotulo]')];
+  const destacar = (cidade: string) => {
+    for (const el of cidadesMapa) el.classList.toggle('ativa', el.dataset.cidade === cidade);
+    for (const el of rotulosMapa) el.classList.toggle('ativa', el.dataset.rotulo === cidade);
+  };
   const montar = () => {
     const d = new FormData(form);
     const v = (n: string) => String(d.get(n) ?? '');
+    const cidade = v('cidade');
     const texto = montarMensagem({
-      lugar: v('lugar'), cidade: v('cidade'), piscinas: v('piscinas'), rt: v('rt'), nome: v('nome'),
+      lugar: v('lugar'), cidade, piscinas: v('piscinas'), rt: v('rt'), nome: v('nome'),
       lago: d.has('lago'), ete: d.has('ete'),
     });
     previa.textContent = texto;
     enviar.href = `https://wa.me/${form.dataset.numero}?text=${encodeURIComponent(texto)}`;
+    destacar(cidade);
   };
+  secao.querySelector('.mapa')?.addEventListener('click', (e) => {
+    const alvo = (e.target as Element).closest<SVGElement>('[data-cidade], [data-rotulo]');
+    const nome = alvo?.dataset.cidade ?? alvo?.dataset.rotulo;
+    if (!nome || ![...selectCidade.options].some((o) => o.value === nome)) return;
+    selectCidade.value = nome;
+    montar();
+  });
   form.addEventListener('input', montar);
+  form.addEventListener('change', montar);
   form.addEventListener('submit', (e) => { e.preventDefault(); enviar.click(); });
   montar();
 </script>
