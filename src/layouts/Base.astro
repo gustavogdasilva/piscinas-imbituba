@@ -39,6 +39,7 @@ const jsonSeguro = (v: object) => JSON.stringify(v).replace(/[<>&\u2028\u2029]/g
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Água limpa de piscina vista de cima, com o texto: químicos responsáveis pela água da sua piscina" />
     <meta name="twitter:card" content="summary_large_image" />
+    <noscript><link rel="stylesheet" href={url('sem-js.css')} /></noscript>
     {esquema && <script type="application/ld+json" set:html={jsonSeguro(esquema)} is:inline />}
   </head>
   <body>

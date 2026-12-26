@@ -1,8 +1,10 @@
 ---
 import { dados, emailContato, instagramUsuario, linkWhats, MENSAGEM_PADRAO, whatsFormatado } from '../dados';
+import { locaisVisiveis } from '../lib/locais';
 import { url } from '../lib/url';
 import Marca from './Marca.astro';
 const ano = new Date().getFullYear();
+const temLocais = locaisVisiveis.length > 0;
 ---
 <footer>
   <div class="dentro">
@@ -15,7 +17,7 @@ const ano = new Date().getFullYear();
       <a href={url('#rotina')}>Como trabalhamos</a>
       <a href={url('#servicos')}>Serviços</a>
       <a href={url('#equipe')}>Quem somos</a>
-      <a href={url('#locais')}>Onde já cuidamos</a>
+      {temLocais && <a href={url('#locais')}>Onde já cuidamos</a>}
       <a href={url('#duvidas')}>Dúvidas</a>
     </nav>
     <nav aria-label="Material gratuito">

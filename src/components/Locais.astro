@@ -1,14 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import { dados, emPrevia } from '../dados';
-
-const fotos = import.meta.glob<{ default: ImageMetadata }>('../fotos/locais/*.{jpg,jpeg,png,webp}', { eager: true });
-const foto = (nome: string) => (nome ? fotos[`../fotos/locais/${nome}`]?.default : undefined);
-
-// Mostra todos os locais com foto; enquanto o site está em prévia, mostra os espaços prontos para receber as fotos reais.
-const itens = dados.locais
-  .map((l) => ({ ...l, imagem: foto(l.foto) }))
-  .filter((l) => l.imagem || emPrevia);
+import { locaisVisiveis as itens } from '../lib/locais';
 ---
 
 {itens.length > 0 && (
@@ -21,7 +13,7 @@ const itens = dados.locais
             Condomínios, hotéis, pousadas, clubes e academias que já contam com nosso acompanhamento técnico na região.
           </p>
         </div>
-        <div class="controles" aria-label="Navegar pelo carrossel">
+        <div class="controles so-js" aria-label="Navegar pelo carrossel">
           <button type="button" class="seta" data-dir="-1" aria-label="Local anterior" disabled>
             <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
               <path d="M13.5 5.5 8 11l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
@@ -35,7 +27,8 @@ const itens = dados.locais
         </div>
       </div>
 
-      <ul class="trilho" tabindex="0" role="region" aria-label="Carrossel de piscinas atendidas">
+      <div role="region" aria-roledescription="carrossel" aria-label="Piscinas atendidas">
+      <ul class="trilho" tabindex="0">
         {itens.map((item, i) => (
           <li class="slide">
             <article class="cartao">
@@ -76,20 +69,20 @@ const itens = dados.locais
           </li>
         ))}
       </ul>
+      </div>
 
-      <div class="rodape-carrossel">
-        <div class="pontos" role="tablist" aria-label="Escolher local no carrossel">
+      <div class="rodape-carrossel so-js">
+        <div class="pontos" role="group" aria-label="Escolher posição no carrossel">
           {itens.map((item, i) => (
             <button
               type="button"
-              role="tab"
-              aria-selected={i === 0 ? 'true' : 'false'}
-              aria-label={`Ver ${item.nome}`}
+              aria-current={i === 0 ? 'true' : undefined}
+              aria-label={`Ver a partir de ${item.nome}`}
               data-ir={i}
             ></button>
           ))}
         </div>
-        <p class="dica-arrastar">Arraste para o lado ou use as setas para ver mais</p>
+        <p class="dica-arrastar">Arraste ou use as setas</p>
       </div>
     </div>
   </section>
@@ -100,6 +93,8 @@ const itens = dados.locais
   if (secao) {
     const trilho = secao.querySelector<HTMLUListElement>('.trilho')!;
     const slides = [...secao.querySelectorAll<HTMLLIElement>('.slide')];
+    const controles = secao.querySelector<HTMLElement>('.controles')!;
+    const rodape = secao.querySelector<HTMLElement>('.rodape-carrossel')!;
     const ant = secao.querySelector<HTMLButtonElement>('[data-dir="-1"]')!;
     const prox = secao.querySelector<HTMLButtonElement>('[data-dir="1"]')!;
     const pontos = [...secao.querySelectorAll<HTMLButtonElement>('[data-ir]')];
@@ -110,13 +105,41 @@ const itens = dados.locais
       return slides[1].offsetLeft - slides[0].offsetLeft;
     };
 
-    const atualizar = () => {
+    const paradas = () => {
       const maxScroll = Math.max(0, trilho.scrollWidth - trilho.clientWidth);
+      const base = slides[0]?.offsetLeft ?? 0;
+      const destinos = slides.map((s) => Math.min(s.offsetLeft - base, maxScroll));
+      const visiveis: number[] = [];
+      for (let i = 0; i < destinos.length; i++) {
+        if (i === 0 || destinos[i] > destinos[i - 1] + 4) visiveis.push(i);
+      }
+      return { maxScroll, destinos, visiveis };
+    };
+
+    const atualizar = () => {
+      const { maxScroll, destinos, visiveis } = paradas();
+      const precisaRolar = visiveis.length > 1;
+      controles.hidden = !precisaRolar;
+      rodape.hidden = !precisaRolar;
       ant.disabled = trilho.scrollLeft <= 4;
       prox.disabled = trilho.scrollLeft >= maxScroll - 4;
-      const p = passo() || 1;
-      const indice = Math.min(slides.length - 1, Math.max(0, Math.round(trilho.scrollLeft / p)));
-      pontos.forEach((b, i) => b.setAttribute('aria-selected', String(i === indice)));
+
+      let ativo = visiveis[0] ?? 0;
+      if (trilho.scrollLeft >= maxScroll - 4) {
+        ativo = visiveis[visiveis.length - 1] ?? 0;
+      } else {
+        let menorDist = Infinity;
+        for (const i of visiveis) {
+          const dist = Math.abs(destinos[i] - trilho.scrollLeft);
+          if (dist < menorDist) { menorDist = dist; ativo = i; }
+        }
+      }
+
+      pontos.forEach((b, i) => {
+        b.hidden = !visiveis.includes(i);
+        if (i === ativo) b.setAttribute('aria-current', 'true');
+        else b.removeAttribute('aria-current');
+      });
     };
 
     const mover = (dir: number) => {
@@ -128,9 +151,9 @@ const itens = dados.locais
     pontos.forEach((b) => {
       b.addEventListener('click', () => {
         const i = Number(b.dataset.ir ?? 0);
-        const alvo = slides[i];
-        if (!alvo) return;
-        trilho.scrollTo({ left: alvo.offsetLeft - slides[0].offsetLeft, behavior: semAnimacao.matches ? 'auto' : 'smooth' });
+        const { destinos } = paradas();
+        if (destinos[i] === undefined) return;
+        trilho.scrollTo({ left: destinos[i], behavior: semAnimacao.matches ? 'auto' : 'smooth' });
       });
     });
 
@@ -251,28 +274,43 @@ const itens = dados.locais
   }
 
   .rodape-carrossel {
-    margin-top: 14px;
+    margin-top: 10px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
   }
+  .controles[hidden], .rodape-carrossel[hidden] { display: none; }
   .pontos {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 0;
+    margin-left: -8px;
   }
   .pontos button {
-    width: 12px;
-    height: 12px;
+    min-width: 28px;
+    height: 28px;
     padding: 0;
     border: 0;
+    background: none;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: min-width 0.2s ease;
+  }
+  .pontos button[hidden] { display: none; }
+  .pontos button::after {
+    content: '';
+    width: 12px;
+    height: 12px;
     border-radius: 99px;
     background: #0a3a4738;
-    cursor: pointer;
     transition: width 0.2s ease, background-color 0.2s ease;
   }
-  .pontos button[aria-selected='true'] {
+  .pontos button[aria-current='true'] {
+    min-width: 38px;
+  }
+  .pontos button[aria-current='true']::after {
     width: 30px;
     background: var(--fenol);
   }
@@ -287,6 +325,6 @@ const itens = dados.locais
   @media (max-width: 640px) {
     .topo { flex-direction: column; align-items: flex-start; gap: 18px; }
     .trilho { grid-auto-columns: 84%; gap: 16px; }
-    .rodape-carrossel { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .rodape-carrossel { flex-direction: column; align-items: flex-start; gap: 6px; padding-bottom: 16px; }
   }
 </style>

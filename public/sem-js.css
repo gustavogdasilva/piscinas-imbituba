@@ -1,0 +1,9 @@
+/* Regras carregadas apenas quando o JavaScript está desativado (<noscript>). */
+.so-js,
+.estojo {
+  display: none !important;
+}
+
+[data-so] {
+  display: block !important;
+}
