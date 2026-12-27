@@ -11,13 +11,6 @@ const leitura = ler(inicial.ph, inicial.cloro);
 const PH = { min: 6.6, max: 8.4, passo: 0.1 };
 const CLORO = { min: 0, max: 5, passo: 0.1 };
 const pos = (v: number, e: { min: number; max: number }) => ((v - e.min) / (e.max - e.min)).toFixed(4);
-
-const cenarios = [
-  { nome: 'Água em dia', ph: 7.4, cloro: 1.5 },
-  { nome: 'Choveu muito', ph: 7.0, cloro: 0.5 },
-  { nome: 'Feriado lotado', ph: 7.6, cloro: 0.2 },
-  { nome: 'Exagero no cloro', ph: 8.1, cloro: 4.5 },
-];
 ---
 
 <section class="heroi" aria-labelledby="titulo">
@@ -67,18 +60,9 @@ const cenarios = [
         <strong data-titulo>{leitura.titulo}</strong>
         <p data-texto>{leitura.texto}</p>
       </div>
-      <p class="hocl">
-        <span>Cloro na forma que desinfeta</span><b data-hocl>{Math.round(leitura.hocl * 100)}%</b>
-        <i style={`--v:${leitura.hocl.toFixed(3)}`}></i>
-      </p>
     </div>
 
-    <div class="cenarios" role="group" aria-label="Situações comuns">
-      {cenarios.map((c, i) => (
-        <button type="button" data-ph={c.ph} data-cloro={c.cloro} aria-pressed={i === 0 ? 'true' : 'false'}>{c.nome}</button>
-      ))}
-    </div>
-    <p class="nota">Simulação ilustrativa. O cloro que desinfeta (HOCl) é calculado a 25 °C, sem estabilizante.</p>
+    <p class="nota">Simulação ilustrativa baseada nas faixas da norma de SC (Resolução DIVS nº 4/2022).</p>
   </form>
 </section>
 
@@ -93,9 +77,9 @@ const cenarios = [
   const canvas = $<HTMLCanvasElement>('canvas');
   const ph = $<HTMLInputElement>('#ph');
   const cloro = $<HTMLInputElement>('#cloro');
-  const botoes = [...raiz.querySelectorAll<HTMLButtonElement>('.cenarios button')];
 
   let agua: Agua | null = null;
+  let estadoAtual = '';
 
   const mostrar = () => {
     const vPh = +ph.value;
@@ -108,15 +92,13 @@ const cenarios = [
     ph.setAttribute('aria-valuetext', numero(vPh));
     cloro.setAttribute('aria-valuetext', `${numero(vCl)} miligramas por litro`);
 
-    const titulo = $('[data-titulo]');
-    if (titulo.textContent !== r.titulo) {
-      titulo.textContent = r.titulo;
+    const chaveEstado = `${r.ph}:${r.cloro}`;
+    if (estadoAtual !== chaveEstado) {
+      estadoAtual = chaveEstado;
+      $('[data-titulo]').textContent = r.titulo;
       $('[data-texto]').textContent = r.texto;
       $('.veredito').dataset.ok = r.dentroDaNorma ? 'sim' : 'nao';
     }
-    $('[data-hocl]').textContent = `${Math.round(r.hocl * 100)}%`;
-    $('.hocl i').style.setProperty('--v', r.hocl.toFixed(3));
-    for (const b of botoes) b.setAttribute('aria-pressed', String(+b.dataset.ph! === vPh && +b.dataset.cloro! === vCl));
 
     const { turbidez, algas } = aparencia(vPh, vCl);
     agua?.definir(turbidez, algas);
@@ -134,14 +116,6 @@ const cenarios = [
   for (const e of [ph, cloro]) {
     e.addEventListener('input', mostrar);
     e.addEventListener('change', pingar);
-  }
-  for (const b of botoes) {
-    b.addEventListener('click', () => {
-      ph.value = b.dataset.ph!;
-      cloro.value = b.dataset.cloro!;
-      mostrar();
-      pingar();
-    });
   }
   let ultima = 0;
   const tocar = (e: PointerEvent) => {
@@ -239,27 +213,17 @@ const cenarios = [
   }
   .chave span { position: absolute; top: 11px; left: 50%; translate: -50% 0; font-size: 14px; line-height: 1; white-space: nowrap; }
 
-  .veredito { margin-top: 14px; padding: 14px 16px 14px; border-radius: 10px; background: #d9f3f1; }
+  .veredito { margin-top: 16px; padding: 16px 18px; border-radius: 10px; background: #d9f3f1; }
   .veredito[data-ok='nao'] { background: #ffe3d8; }
-  .veredito [role='status'] { min-height: 4.75em; }
-  .veredito strong { display: flex; align-items: center; gap: 8px; font-size: 19px; line-height: 1.2; }
+  .veredito [role='status'] { min-height: 6.2em; }
+  .veredito strong { display: flex; align-items: center; gap: 8px; font-size: 19px; line-height: 1.25; }
   .veredito strong::before {
     content: '✓'; flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
     background: var(--petroleo); color: #fff; font-size: 14px; font-weight: 700;
   }
   .veredito[data-ok='nao'] strong { color: #9c2a10; }
   .veredito[data-ok='nao'] strong::before { content: '!'; background: #9c2a10; }
-  .veredito p { margin-top: 5px; font-size: 16px; line-height: 1.4; }
-  .hocl { display: grid; grid-template-columns: 1fr auto; font-size: 15px !important; }
-  .hocl i { grid-column: 1 / 3; height: 8px; margin-top: 5px; border-radius: 4px; background: linear-gradient(90deg, var(--petroleo) calc(var(--v) * 100%), #08303b26 0); }
-
-  .cenarios { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
-  .cenarios button {
-    min-height: 44px; padding: 6px 12px; border: 2px solid #08303b40; border-radius: 9px; background: #fff;
-    font-size: 15.5px; font-weight: 600; cursor: pointer;
-  }
-  .cenarios button:hover { border-color: var(--petroleo); }
-  .cenarios button[aria-pressed='true'] { background: var(--petroleo); border-color: var(--petroleo); color: #fff; }
+  .veredito p { margin-top: 6px; font-size: 16px; line-height: 1.45; }
   .nota { margin-top: 12px; font-size: 13.5px; line-height: 1.4; color: var(--tinta-2); }
 
   @media (max-width: 999px) {

@@ -181,12 +181,8 @@ const esquema = {
 
   <section class="faixa ferramentas" aria-labelledby="imprimir-t">
     <div class="dentro">
-      <h2 id="imprimir-t">Prontos para imprimir</h2>
+      <h2 id="imprimir-t">Pronto para imprimir</h2>
       <div class="duas-cartas">
-        <a href={url('ficha/')}>
-          <svg viewBox="0 0 96 120" width="96" height="120" aria-hidden="true"><rect x="1.500" y="1.500" width="93" height="117" rx="3" fill="#fff" stroke="#0a3a47" stroke-width="3" /><path d="M12 14H60M12 22H44" stroke="#0a3a47" stroke-width="4" /><path d="M12 34H84V96H12ZM12 44H84M12 54H84M12 64H84M12 75H84M12 85H84M28 34V96M46 34V96M65 34V96" fill="none" stroke="#6fa3af" stroke-width="2" /><path d="M44 108H84" stroke="#0a3a47" stroke-width="2.500" /><path d="M48 106C52 98 56 98 55 103S60 106 66 100S72 104 78 101" fill="none" stroke="#1f43a6" stroke-width="2.500" stroke-linecap="round" /></svg>
-          <span><b>Ficha mensal de controle</b>Com os campos do modelo oficial e os dias do mês já preenchidos.</span>
-        </a>
         <a href={url('placa/')}>
           <svg viewBox="0 0 96 120" width="96" height="120" aria-hidden="true"><rect x="1.500" y="1.500" width="93" height="117" rx="6" fill="#fff" stroke="#1f43a6" stroke-width="3" /><path d="M3 7a4 4 0 0 1 4-4H89a4 4 0 0 1 4 4V27H3Z" fill="#1f43a6" /><path d="M14 15H72" stroke="#fff" stroke-width="5" /><circle cx="22" cy="46" r="10" fill="#1f43a6" /><circle cx="22" cy="72" r="8.500" fill="none" stroke="#c22a16" stroke-width="3.500" /><path d="M16 66L28 78" stroke="#c22a16" stroke-width="3.500" /><path d="M40 42H82M40 50H70M40 68H82M40 76H64" stroke="#0a3a47" stroke-width="3.500" /><rect x="12" y="92" width="72" height="18" rx="3" fill="#c5edf0" /><path d="M20 101H60" stroke="#0a3a47" stroke-width="5" /></svg>
           <span><b>Placa de regras com a lotação</b>Informe o tamanho da piscina e a placa calcula quantos banhistas cabem.</span>
@@ -358,7 +354,7 @@ const esquema = {
   .caixa p { margin-top: 14px; color: #d5e6ea; }
 
   .ferramentas { padding-top: 0; }
-  .duas-cartas { margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .duas-cartas { margin-top: 28px; display: grid; grid-template-columns: minmax(0, 620px); gap: 24px; }
   .duas-cartas a { display: flex; gap: 24px; align-items: center; padding: 24px; border: 2px solid var(--petroleo); border-radius: 14px; text-decoration: none; }
   .duas-cartas a:hover { background: var(--agua-clara); }
   .duas-cartas svg { flex: none; }

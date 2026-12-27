@@ -4,9 +4,8 @@
  * Faixas: Resolução Normativa DIVS/SES/SUV nº 4, de 25/08/2022, art. 16, I
  *   pH entre 7,2 e 7,8; cloro residual livre entre 0,8 e 3,0 mg/L.
  *
- * HOCl: fração do cloro livre na forma de ácido hipocloroso, a que desinfeta,
- *   calculada pelo equilíbrio HOCl <-> H+ + OCl-, com pKa = 7,54 a 25 °C.
- *   Não considera estabilizante (ácido cianúrico), que muda essa conta.
+ * HOCl: fração do cloro livre na forma de ácido hipocloroso usada para ilustrar
+ *   a aparência da água no simulador (pKa = 7,54 a 25 °C, sem estabilizante).
  */
 
 export const FAIXA = {
@@ -29,27 +28,53 @@ export interface Leitura {
   ph: Situacao;
   cloro: Situacao;
   dentroDaNorma: boolean;
-  hocl: number;
   titulo: string;
   texto: string;
 }
 
-/** Uma frase para cada combinação: [pH][cloro]. */
+/** Uma mensagem clara para cada uma das 9 combinações possíveis: [pH][cloro]. */
 const FRASES: Record<Situacao, Record<Situacao, [string, string]>> = {
   ok: {
-    ok: ['Dentro da norma', 'Água confortável e desinfetada. É assim que ela precisa estar todos os dias.'],
-    baixo: ['Falta cloro', 'Algas e bactérias encontram espaço para crescer. A água começa a esverdear.'],
-    alto: ['Cloro demais', 'Irrita pele e olhos, desbota roupa de banho e desperdiça produto.'],
+    ok: [
+      'pH e cloro dentro da norma',
+      'Água equilibrada, cristalina e segura para os banhistas. É o padrão exigido todos os dias pela Vigilância Sanitária de SC.',
+    ],
+    baixo: [
+      'pH dentro da norma, cloro abaixo',
+      'Mesmo com o pH certo, falta proteção contra algas e bactérias. A água pode esverdear e a piscina fica irregular para uso.',
+    ],
+    alto: [
+      'pH dentro da norma, cloro acima',
+      'Excesso de cloro irrita olhos e pele, deixa cheiro forte, desbota roupas de banho e faz o local desperdiçar produto.',
+    ],
   },
   baixo: {
-    ok: ['Bonita, mas ácida', 'Parece limpa e engana: irrita os olhos e corrói bomba, escada e rejunte.'],
-    baixo: ['Ácida e com pouco cloro', 'Agride metais e rejunte, e o cloro não dá conta de algas e bactérias.'],
-    alto: ['Ácida e com cloro demais', 'A combinação que mais irrita quem nada e mais ataca os equipamentos.'],
+    ok: [
+      'pH abaixo da norma, cloro na faixa',
+      'A água fica ácida: pode até parecer limpa, mas arde os olhos, resseca a pele e corrói bomba, aquecedor, escada e rejunte.',
+    ],
+    baixo: [
+      'pH e cloro abaixo da norma',
+      'Água ácida e desprotegida: danifica equipamentos e revestimento enquanto abre espaço para algas e bactérias se multiplicarem.',
+    ],
+    alto: [
+      'pH abaixo e cloro acima da norma',
+      'É a combinação mais agressiva: causa forte ardência nos olhos e na pele e acelera a corrosão de metais, bombas e aquecedores.',
+    ],
   },
   alto: {
-    ok: ['O cloro perdeu força', 'Com pH alto a água fica turva, incrusta no filtro e o cloro rende menos.'],
-    baixo: ['Risco de água verde', 'Pouco cloro e pH alto: a pouca proteção que existe quase não funciona.'],
-    alto: ['Produto indo embora', 'Há cloro de sobra, mas o pH alto tira a força dele. Turva e irrita.'],
+    ok: [
+      'pH acima da norma, cloro na faixa',
+      'Com pH alto, o cloro perde grande parte do poder de desinfecção. A água tende a ficar turva e forma incrustações no filtro.',
+    ],
+    baixo: [
+      'pH acima e cloro abaixo da norma',
+      'Risco alto de água verde e turva: além de pouco cloro, o pH elevado impede que a pequena proteção existente funcione direito.',
+    ],
+    alto: [
+      'pH e cloro acima da norma',
+      'Produto jogado fora: há excesso de cloro na água, mas o pH alto trava a ação dele, deixando a piscina turva e desconfortável.',
+    ],
   },
 };
 
@@ -57,7 +82,7 @@ export function ler(ph: number, cloro: number): Leitura {
   const a = situacao(ph, FAIXA.ph);
   const b = situacao(cloro, FAIXA.cloro);
   const [titulo, texto] = FRASES[a][b];
-  return { ph: a, cloro: b, dentroDaNorma: a === 'ok' && b === 'ok', hocl: fracaoHOCl(ph), titulo, texto };
+  return { ph: a, cloro: b, dentroDaNorma: a === 'ok' && b === 'ok', titulo, texto };
 }
 
 const suave = (a: number, b: number, x: number) => {
